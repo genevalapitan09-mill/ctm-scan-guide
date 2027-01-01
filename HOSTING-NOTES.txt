@@ -1,0 +1,44 @@
+Cricothyroid Membrane (CTM) Scan Guide - website files
+=====================================================
+
+This folder is the full app, including the live 3D Scan Lab. It is a plain website:
+put the whole folder on any web host and open index.html. No account is needed
+to view it, and after the first visit it keeps working offline and can be added
+to a phone's home screen ("Add to Home Screen").
+
+Keep every file and folder together. Don't rename them.
+
+FREE WAYS TO PUT IT ONLINE
+--------------------------
+1) Netlify Drop (easiest, no coding)
+   - Go to https://app.netlify.com/drop and make a free account.
+   - Unzip this folder, then drag the whole folder onto the page.
+   - You get a link like https://something.netlify.app. In Site settings you
+     can change "something" to a name such as ctm-scan-guide.
+
+2) GitHub Pages (free, link stays as long as the repository exists)
+   - Make a free GitHub account and a new public repository, e.g. ctm-scan-guide.
+   - "Add file" > "Upload files", drag in everything inside this folder, Commit.
+   - Settings > Pages > Source: "Deploy from a branch", branch "main", folder "/ (root)".
+   - After a minute the app is at https://YOUR-NAME.github.io/ctm-scan-guide/
+
+3) Cloudflare Pages (free): Workers & Pages > Create > Pages > "Upload assets",
+   then drag in the folder.
+
+4) University of Miami: ask SONHS / UM IT whether they can host a static
+   website for your DNP project. An official UM address can look more credible.
+
+Once it's online, make the QR code from the new link.
+
+BEFORE YOU POST IT PUBLICLY
+---------------------------
+- Picture permissions: the ASRA figures, the Mallin/Elsevier photos and the
+  Hauglum teaching images are still waiting on permission. A public site counts
+  as publishing them.
+- 3D anatomy is from BodyParts3D (CC BY-SA 2.1 Japan). Keep the credit shown in
+  the app's Evidence tab.
+- Have your CRNA reviewer check the content.
+
+To update the app later, replace the changed files on the host. If you use the
+offline feature, change "ctm-guide-v1" in sw.js to "ctm-guide-v2" (and so on)
+each time, so phones pick up the new version.

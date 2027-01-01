@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CTM Scan Lab"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07090a">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<title>Neck Scan Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE clinical teaching tool, quiet and exact
+   IDEA an ultrasound workstation: 3D model with probe on the left, the scan console on the right
+   PICTURE real program scans with traced reverse-anatomy, and a neck you can turn and scan
+   COLOUR clinic grey page, white model bay, console black; cartilage blue, CTM green as the accent
+   TYPE Archivo for UI, a small mono for console readouts; LAYOUT two bays, stack under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#e9ecee,#0b0e10);--panel:light-dark(#ffffff,#151a1d);--ink:light-dark(#16191b,#e7ecee);--mute:light-dark(#5c676c,#97a3a8);--line:light-dark(#d4dadd,#283136);--acc:light-dark(#0a7d6e,#4fd6c4);--ctm:#2fbf7c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.embed .top{display:none}.embed .ws{padding-top:12px}.embed body{padding-top:0}
+</style>
+<script>try{if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed');}catch(_){}</script></head><body>
+
+<style>
+.top{max-width:1440px;margin:0 auto;padding:16px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(22px,2.8vw,32px);line-height:1.08;margin:0;font-weight:800;text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--mute);font-size:15px}
+</style>
+<header class="top">
+  <div><h1>Airway ultrasound: finding the cricothyroid membrane</h1>
+  <p class="sub">Move the probe on the 3D neck, then read the real scan, the anatomy behind it, or both at once.</p></div>
+</header>
+
+<style>
+.ws{max-width:1440px;margin:0 auto;padding:6px max(3vw,14px) 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:14px;align-items:start}
+.bay{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+.tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px}
+.tb .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 12px;min-height:40px;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.dd{position:relative}
+.menu{position:absolute;top:44px;left:0;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:200px;box-shadow:0 10px 30px rgb(0 0 0/.15);display:none}
+.menu.open{display:block}
+.menu label{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;font-size:14px;cursor:pointer}
+.menu input{width:18px;height:18px;accent-color:var(--acc)}
+#v3{position:relative;aspect-ratio:1/0.92;background:radial-gradient(120% 90% at 50% 30%,light-dark(#ffffff,#1d2428),light-dark(#e6eaec,#101417));touch-action:none}
+#v3 canvas{display:block;width:100%;height:100%}
+.lead3{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.hud3{position:absolute;left:12px;top:10px;font:500 12.5px "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 9px;color:var(--mute);pointer-events:none}.hud3 b{color:var(--acc);font-weight:600}
+.tag3{position:absolute;left:0;top:0;font:600 12px Archivo;padding:2px 7px;border-radius:6px;background:rgb(255 255 255/.86);color:#1a1d1f;border:1px solid rgb(0 0 0/.12);white-space:nowrap;pointer-events:none}
+.tag3.hot{background:var(--ctm);color:#04140c;border-color:transparent}
+.hint3{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mute);background:var(--panel);padding:3px 8px;border-radius:6px;border:1px solid var(--line)}
+.err3{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--mute)}
+.pos{padding:10px 12px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.pos h3{margin:0;font:600 12px "JetBrains Mono",monospace;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:7px 12px;min-height:40px;font-size:13.5px;font-weight:600}
+.chip[aria-current=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+</style>
+<div class="help" id="help" hidden><h2>How to use the Scan Lab</h2><ul>
+<li><b>3D neck:</b> drag the probe up or down the neck; drag empty space to turn the model; pinch to zoom.</li>
+<li><b>Show / hide layers:</b> turn skin, muscles, thyroid gland or bones on and off to see what lies underneath.</li>
+<li><b>Slice at probe:</b> cuts the model where the ultrasound beam goes in, so you see the same slice as the scan.</li>
+<li><b>Scan:</b> switch between Ultrasound, Anatomy and Overlay. Tap any structure to name it.</li>
+<li><b>Practice:</b> the app names a structure and you tap it on the scan.</li></ul>
+<button class="btn" id="helpOk">Got it</button></div>
+<main class="ws">
+<section class="bay" aria-label="3D neck model">
+  <div class="tb">
+    <div class="dd"><button class="btn" id="layBtn" aria-expanded="false">Show / hide layers ▾</button>
+      <div class="menu" id="layMenu">
+        <label><input type="checkbox" data-l="skin" checked>Skin</label>
+        <label><input type="checkbox" data-l="muscle">Muscles</label>
+        <label><input type="checkbox" data-l="gland" checked>Thyroid gland</label>
+        <label><input type="checkbox" data-l="jaw">Jaw</label>
+        <label><input type="checkbox" data-l="bone" checked>Bones and spine</label>
+      </div></div>
+    <button class="btn" id="sec3" aria-pressed="false">Slice at probe</button>
+    <button class="btn" id="lab3" aria-pressed="true" hidden>Labels</button>
+    <span class="sp"></span>
+    <button class="btn" id="reset3">Reset view</button><button class="btn" id="help3" aria-label="How to use the Scan Lab">? Help</button>
+  </div>
+  <div id="v3"><div class="err3" id="err3">The 3D model needs WebGL, which this browser didn't provide. The scans and anatomy still work.</div><div class="hint3" id="load3" style="left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%)">Loading 3D anatomy…</div><div class="hint3" id="hint3">Drag the probe up or down · drag empty space to turn · pinch to zoom</div></div>
+  <div class="pos">
+    <h3>TRANSVERSE · TACA</h3><div class="chips" id="chT"></div>
+    <h3>LONGITUDINAL · STRING OF PEARLS</h3><div class="chips" id="chL"></div>
+  </div>
+</section>
+
+<style>
+.con{background:#07090a;border-color:#1b2226;color:#d5e3e6}
+.con .tb{border-bottom:1px solid #1b2226}
+.tabs{display:inline-flex;border:1px solid #2a353a;border-radius:9px;overflow:hidden}
+.tabs button{background:none;border:0;padding:8px 14px;min-height:40px;font:600 14px Archivo,system-ui,sans-serif;color:#8ea2a8}
+.tabs button[aria-pressed=true]{background:#d9eef0;color:#07090a}
+.tabs button:disabled,.tool:disabled{opacity:.35;cursor:not-allowed}
+.sec{font:500 13px Archivo,system-ui,sans-serif;color:#9fb4b9;margin-left:auto;text-align:right}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid #1b2226}
+.tool{border:1px solid #2a353a;background:#0e1316;color:#c6d6da;border-radius:8px;padding:7px 11px;min-height:38px;font:600 13.5px Archivo,system-ui,sans-serif;display:inline-flex;gap:6px;align-items:center}
+.tool[aria-pressed=true]{border-color:#4fd6c4;color:#4fd6c4}
+.tool svg{width:14px;height:14px}
+.scr{position:relative;overflow:auto;background:#000;max-height:78vh}
+.scr svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.scr.zoomed svg{touch-action:pan-x pan-y}
+.st{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:9px 12px;font:500 13px Archivo,system-ui,sans-serif;color:#8aa0a6;border-top:1px solid #1b2226;min-height:44px}
+.st b{color:#d5e3e6;font-weight:600}
+.msg{margin-left:auto;color:#d5e3e6}
+.msg.ok{color:#5ff0a8}.msg.no{color:#ff9c8f}
+.verify{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;background:#3a2e10;color:#ffd77a;font-size:11px}
+.con.max{position:fixed;inset:0;z-index:50;border-radius:0;display:flex;flex-direction:column}
+.con.max .scr{flex:1;max-height:none}
+@media(max-width:900px){.ws{grid-template-columns:minmax(0,1fr)}#v3{aspect-ratio:1/0.8}.con{order:-1}}
+.tool[hidden],[data-m][hidden],.btn[hidden]{display:none!important}
+.help{margin:10px 12px 0;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45}.help[hidden]{display:none}.help h2{margin:0 0 6px;font-size:16px}.help ul{margin:0 0 10px;padding-left:18px}.help li{margin:4px 0}.help .btn{background:var(--acc);color:#05201c;border-color:var(--acc)}
+@media(max-width:600px){.tools{flex-wrap:wrap}.con .tb{flex-wrap:wrap}.sec{margin-left:0;text-align:left;width:100%}.top{padding-top:12px}.sub{font-size:14px}.bay .tb .btn{padding:8px 10px}.scr{max-height:none}}
+</style>
+<section class="bay con" id="con" aria-label="Ultrasound console">
+  <div class="tb">
+    <div class="tabs" role="group" aria-label="View mode">
+      <button data-m="us" aria-pressed="true">Ultrasound</button><button data-m="anat" aria-pressed="false">Anatomy</button><button data-m="ov" aria-pressed="false">Overlay</button><button data-m="cad" aria-pressed="false" hidden>CROSS-SECTION</button>
+    </div>
+    <div class="sec" id="secT"></div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tMeas" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12 12 2l2 2L4 14z"/><path d="M5 9l1.5 1.5M7.5 6.5 9 8M10 4l1.5 1.5"/></svg>Measure</button>
+    <button class="tool" id="tTask" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 8.5 3 3 7-7"/></svg>Practice</button>
+    <button class="tool" id="tLab" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M2 8h8M2 12h10"/></svg><span>Labels on</span></button>
+    <button class="tool" id="tAll" aria-pressed="false">Show all parts</button>
+    <button class="tool" id="tCmp" aria-pressed="false" hidden>COMPARE</button>
+    <button class="tool" id="tZoom"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Zoom 1×</span></button>
+    <button class="tool" id="tFull"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>Full screen</span></button>
+  </div>
+  <div class="scr" id="scr"><svg id="us" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ultrasound image"></svg></div>
+  <div class="st"><span id="stProbe"></span><span id="stDepth"></span><span class="msg" id="msg">Tap any structure to name it</span></div>
+</section>
+</main>
+
+<style>
+.lower{max-width:1440px;margin:0 auto;padding:0 max(3vw,14px) 22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+.lower .bay{padding:18px 20px}
+h2{margin:0 0 10px;font-size:20px;line-height:1.2;text-wrap:balance}
+dl{margin:0;display:grid;gap:12px}dt{font:600 12px "JetBrains Mono",monospace;color:var(--mute)}dd{margin:2px 0 0;max-width:66ch}
+.sel{margin-top:14px;padding:12px 14px;border-radius:12px;background:light-dark(#f1f5f4,#10181a);border:1px solid var(--line);font-size:15px;display:none}
+.sel b{display:block}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps button{width:100%;text-align:left;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;background:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+.steps button[aria-current=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.steps .k{font:800 19px Archivo;color:var(--acc);text-align:center;line-height:1.35}
+.steps b{display:block;font-size:15px}.steps span span b{display:inline;font-size:inherit;color:var(--ink)}.steps span span{font-size:14px;color:var(--mute)}
+.credit{max-width:1440px;margin:0 auto;padding:0 max(3vw,14px) 30px;color:var(--mute);font-size:13px}
+@media(max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="lower">
+  <div class="bay">
+    <h2 id="iT"></h2>
+    <dl>
+      <div><dt>ON ULTRASOUND</dt><dd id="iUS"></dd></div>
+      <div><dt>THE ANATOMY BEHIND IT</dt><dd id="iAn"></dd></div>
+      <div><dt>CLINICAL PEARL</dt><dd id="iPe"></dd></div>
+    </dl>
+    <div class="sel" id="sel"></div>
+  </div>
+  <div class="bay">
+    <h2>Scan sequence</h2>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+<p class="credit">Ultrasound images: University of Miami School of Nursing and Health Studies scans from S. Hauglum, “Ultrasound-Guided Identification of the Cricothyroid Membrane,” AANA 2019. They are used here for study, so get permission before sharing the app more widely. The anatomy layers are tracings made to match each scan. 3D anatomy: BodyParts3D, © The Database Center for Life Science, licensed CC BY-SA 2.1 Japan, prepared via the body_parts_3d_api mirror and simplified for the web.</p>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script>
+{
+/* ================= DATA ================= */
+// Each view: real scan crop (px), px per cm, probe position on 3D neck (y in cm, plane), structures traced in image px.
+const MIR=(pts,c)=>pts.map(([x,y])=>[2*c-x,y]);
+const V={
+ 'thyroid':{cad:{s:1260,labs:[]},plane:'T',name:'Thyroid cartilage',sec:'Transverse · thyroid cartilage',W:518,H:477,D:3.5,y:1.55,
+  info:{t:'Transverse view: thyroid cartilage (the T in TACA)',us:'The two thyroid laminae make a bright-edged inverted V just under the strap muscles. The point of the V faces the skin, and the inside is filled with darker soft tissue around the vocal folds.',an:'The laminae fuse in front at the laryngeal prominence. Inside, the vocal folds run from the anterior commissure back to the arytenoid cartilages, with the glottis (air) between them.',pe:'The V tells you that you are above the target. Slide caudally until the cartilage disappears and a short bright air line takes its place.'},
+  s:[
+   {id:'skin',n:'Skin',m:'skin',band:[0,7]},
+   {id:'sub',n:'Subcutaneous tissue',m:'fat',band:[7,25],lab:[455,16]},
+   {id:'strap',n:'Strap muscles',m:'musX',pts:[[0,25],[518,25],[518,105],[470,98],[430,92],[400,84],[380,70],[362,50],[340,36],[305,33],[272,34],[240,44],[205,62],[170,80],[130,92],[80,98],[30,100],[0,102]],lab:[96,62]},
+   {id:'pg',n:'Paraglottic space',m:'fat2',pts:[[40,240],[70,205],[100,172],[135,140],[175,108],[215,76],[250,50],[282,40],[310,40],[335,46],[358,66],[380,100],[400,140],[420,188],[440,236],[462,285],[480,330],[470,372],[140,372],[40,300]]},
+   {id:'thy',n:'Thyroid cartilage',m:'cart',pts:[[0,200],[40,168],[80,136],[120,110],[160,86],[200,62],[240,40],[275,30],[305,29],[335,33],[365,50],[392,78],[415,112],[440,158],[465,205],[490,248],[518,290],[518,352],[482,334],[462,285],[440,236],[420,188],[400,140],[380,100],[358,66],[335,46],[310,40],[282,40],[250,50],[215,76],[175,108],[135,140],[100,172],[70,205],[40,240],[0,238]],lab:[92,150]},
+   {id:'vf',n:'Vocal folds',m:'musX',pts:[[296,64],[255,85],[215,120],[185,175],[170,240],[185,300],[228,330],[262,305],[280,210],[292,100]],lab:[218,215]},
+   {id:'vf',n:'Vocal folds',m:'musX',pts:MIR([[296,64],[255,85],[215,120],[185,175],[170,240],[185,300],[228,330],[262,305],[280,210],[292,100]],304)},
+   {id:'glot',n:'Glottis (air)',m:'air',pts:[[304,72],[292,104],[280,210],[262,305],[272,332],[336,332],[346,305],[328,210],[316,104]],lab:[304,270],sh:'Glottis'},
+   {id:'ary',n:'Arytenoid cartilages',m:'cart',ell:[[245,350,30,17],[363,350,30,17]],lab:[304,352],sh:'Arytenoids'},
+   {id:'phar',n:'Pharyngeal wall',m:'musL',pts:[[110,376],[498,376],[508,414],[100,414]],lab:[304,396]}
+  ],
+  tasks:['thy','glot','strap']},
+ 'ctm-t':{cad:{s:1270,labs:[]},plane:'T',name:'Cricothyroid membrane',sec:'Transverse · cricothyroid membrane',W:456,H:477,D:4.0,y:0.15,verify:true,
+  info:{t:'Transverse view: cricothyroid membrane (the first A)',us:'The V of the thyroid cartilage is gone. At the top of the airway is a short bright line: the membrane lying on the air–mucosa interface. The cricothyroid muscles slope away to each side.',an:'The CTM stretches between the thyroid and cricoid cartilages in the midline. Behind it lies the subglottic airway, with the posterior cricoid lamina and the oesophagus deeper still.',pe:'Centre this bright line under the probe midpoint and mark the skin there. That mark is your front-of-neck access point.'},
+  s:[
+   {id:'skin',n:'Skin',m:'skin',band:[0,6]},
+   {id:'sub',n:'Subcutaneous tissue',m:'fat',band:[6,20],lab:[400,13]},
+   {id:'strap',n:'Strap muscles',m:'musX',pts:[[0,20],[456,20],[456,92],[400,66],[340,50],[280,44],[228,46],[180,44],[120,50],[60,64],[0,92]],lab:[384,36]},
+   {id:'ctmus',n:'Cricothyroid muscle',m:'musX',pts:[[0,175],[30,135],[65,100],[105,78],[150,64],[185,58],[200,60],[165,70],[130,92],[100,127],[78,172],[65,215],[0,215]],lab:[62,140],sh:'Cricothyroid m.'},
+   {id:'ctmus',n:'Cricothyroid muscle',m:'musX',pts:MIR([[0,175],[30,135],[65,100],[105,78],[150,64],[185,58],[200,60],[165,70],[130,92],[100,127],[78,172],[65,215],[0,215]],252)},
+   {id:'lum',n:'Subglottic airway (air)',m:'air',pts:[[200,74],[255,69],[308,76],[332,120],[336,200],[302,250],[255,262],[206,250],[172,200],[176,120]],lab:[255,175],sh:'Airway (air)'},
+   {id:'airl',n:'Air–mucosa interface',m:'airline',line:[[200,73],[228,68],[255,67],[282,68],[308,75]],lab:[255,86],sh:'Air–mucosa line'},
+   {id:'ctm',n:'Cricothyroid membrane',m:'ctm',pts:[[198,60],[228,55],[255,53],[285,55],[310,62],[306,68],[255,61],[202,67]],lab:[255,47],sh:'CTM'},
+   {id:'cri',n:'Cricoid cartilage (posterior lamina)',m:'cart',pts:[[168,258],[255,272],[342,258],[352,302],[255,318],[158,302]],lab:[255,292],sh:'Cricoid lamina'},
+   {id:'eso',n:'Oesophagus',m:'eso',ell:[[255,356,74,26]],lab:[255,358]}
+  ],
+  tasks:['ctm','lum','ctmus']},
+ 'cricoid-t':{cad:{s:1280,labs:[]},plane:'T',name:'Cricoid cartilage',sec:'Transverse · cricoid cartilage',W:495,H:477,D:2.5,y:-0.32,
+  info:{t:'Transverse view: cricoid cartilage (the C in TACA)',us:'A thick, dark C-shaped arch. A bright line runs along its inner surface, with evenly spaced comet-tail reverberations below it.',an:'The cricoid is the only complete cartilage ring in the airway. You see its anterior arch; the tall posterior lamina sits behind the air shadow.',pe:'Once you see the C, slide back cephalad to the bright line between it and the thyroid cartilage. That line is the CTM (the second A).'},
+  s:[
+   {id:'skin',n:'Skin',m:'skin',band:[0,8]},
+   {id:'sub',n:'Subcutaneous tissue',m:'fat',band:[8,24],lab:[440,16]},
+   {id:'strap',n:'Strap muscles',m:'musX',pts:[[0,24],[495,24],[495,215],[482,190],[462,150],[432,112],[395,82],[350,62],[300,52],[245,50],[185,62],[135,88],[90,125],[55,170],[30,215],[12,260],[0,300]],lab:[420,46]},
+   {id:'muc',n:'Mucosa and submucosa',m:'mucosa',pts:[[30,378],[50,288],[75,228],[100,188],[130,153],[165,123],[210,108],[250,103],[290,105],[340,118],[390,138],[430,168],[460,198],[480,228],[495,255],[495,477],[20,477]]},
+   {id:'cric',n:'Cricoid cartilage',m:'cart',pts:[[0,300],[12,260],[30,215],[55,170],[90,125],[135,88],[185,62],[245,50],[300,52],[350,62],[395,82],[432,112],[462,150],[482,190],[495,215],[495,255],[480,228],[460,198],[430,168],[390,138],[340,118],[290,105],[250,103],[210,108],[165,123],[130,153],[100,188],[75,228],[50,288],[30,378],[0,380]],lab:[88,152],sh:'Cricoid cartilage'},
+   {id:'lum',n:'Airway lumen (air)',m:'air',pts:[[175,140],[230,131],[270,130],[310,133],[360,147],[398,166],[428,196],[452,232],[466,268],[474,310],[476,477],[48,477],[56,380],[70,300],[90,238],[112,198],[140,165]],lab:[262,330],sh:'Airway (air)'},
+   {id:'airl',n:'Air–mucosa interface',m:'airline',line:[[180,136],[230,129],[270,128],[310,131],[352,141]],lab:[268,146],sh:'Air–mucosa line'},
+   {id:'rev',n:'Comet-tail reverberation artefact',m:'none',ell:[[265,228,70,12]],lab:[265,246],sh:'Comet tails'}
+  ],
+  tasks:['cric','airl','strap']},
+ 'ring-t':{cad:{s:1290,labs:[]},plane:'T',name:'Tracheal ring',sec:'Transverse · tracheal ring and isthmus',W:518,H:477,D:3.5,y:-1.35,
+  info:{t:'Transverse view: tracheal ring with the thyroid isthmus',us:'A thinner inverted-U arch. The uniform grey thyroid isthmus drapes over it and the lobes run down each side.',an:'Tracheal rings are C-shaped and open at the back, where the trachealis muscle lies against the oesophagus. The isthmus usually covers rings 2 to 4.',pe:'Thyroid tissue over the airway means you are too low. Slide cephalad to find the cricoid.'},
+  s:[
+   {id:'skin',n:'Skin',m:'skin',band:[0,7]},
+   {id:'sub',n:'Subcutaneous tissue',m:'fat',band:[7,25],lab:[460,16]},
+   {id:'strap',n:'Strap muscles',m:'musX',pts:[[0,25],[518,25],[518,185],[500,175],[475,150],[455,120],[430,88],[395,68],[355,52],[300,46],[240,48],[200,65],[165,85],[125,105],[80,125],[40,150],[0,182]],lab:[96,62]},
+   {id:'thyg',n:'Thyroid gland',m:'gland',pts:[[0,182],[40,150],[80,125],[125,105],[165,85],[200,65],[240,48],[300,46],[355,52],[395,68],[430,88],[455,120],[475,150],[500,175],[518,185],[518,345],[480,325],[458,300],[452,240],[440,178],[432,160],[415,130],[385,98],[340,76],[290,72],[240,85],[195,112],[160,150],[140,190],[132,232],[120,240],[123,300],[120,355],[115,380],[90,405],[50,415],[0,415]],lab:[60,300],sh:'Thyroid lobe'},
+   {id:'isth',n:'Thyroid isthmus',m:'none',ell:[[300,60,80,12]],lab:[300,60],sh:'Isthmus'},
+   {id:'lum',n:'Tracheal lumen (air)',m:'air',pts:[[160,235],[168,195],[185,160],[215,127],[255,102],[298,92],[340,96],[375,115],[400,145],[415,175],[420,190],[425,260],[405,318],[360,342],[300,350],[240,345],[195,322],[166,280]],lab:[300,262],sh:'Airway (air)'},
+   {id:'ring',n:'Tracheal ring',m:'cart',pts:[[132,232],[140,190],[160,150],[195,112],[240,85],[290,72],[340,76],[385,98],[415,130],[432,160],[440,178],[420,190],[415,175],[400,145],[375,115],[340,96],[298,92],[255,102],[215,127],[185,160],[168,195],[160,235]],lab:[404,122],sh:'Tracheal ring'},
+   {id:'airl',n:'Air–mucosa interface',m:'airline',line:[[238,99],[270,90],[300,88],[335,90],[358,99]],lab:[300,104],sh:'Air–mucosa line'},
+   {id:'rev',n:'Comet-tail reverberation artefact',m:'none',ell:[[302,162,70,10]],lab:[302,176],sh:'Comet tail'},
+   {id:'tm',n:'Trachealis (posterior wall)',m:'musL',pts:[[190,326],[240,350],[300,355],[360,347],[408,322],[415,342],[365,368],[300,375],[235,370],[185,345]]},
+   {id:'eso',n:'Oesophagus',m:'eso',ell:[[300,414,88,28]],lab:[300,416]}
+  ],
+  tasks:['ring','thyg','lum']},
+ 'ctm-l':{plane:'L',name:'CTM and cricoid',sec:'Longitudinal · CTM, cricoid, T1',W:600,H:477,D:2.5,y:-0.3,
+  info:{t:'Longitudinal view: CTM, cricoid and first tracheal ring',us:'Cephalad is on the left. The cricoid is the large dark oval, the CTM is the bright line running cephalad from it, and the first tracheal ring is the smaller oval caudal to it. The bright air–mucosa line runs underneath all of them.',an:'The CTM fills the gap between the lower border of the thyroid cartilage (just off the left edge) and the upper border of the cricoid. Below the air line is the lumen of the airway.',pe:'Slide a needle between skin and probe. When its shadow falls just cephalad to the cricoid, you are over the CTM. Mark the skin there.'},
+  s:[
+   {id:'skin',n:'Skin',m:'skin',band:[0,8]},
+   {id:'sub',n:'Subcutaneous tissue',m:'fat',band:[8,28],lab:[540,18]},
+   {id:'strap',n:'Strap muscles',m:'musL',pts:[[0,28],[600,28],[600,108],[540,104],[480,102],[400,100],[360,85],[330,58],[250,45],[175,50],[150,70],[80,84],[0,88]],lab:[470,64]},
+   {id:'muc',n:'Mucosa and submucosa',m:'mucosa',pts:[[0,106],[60,102],[120,96],[160,86],[185,118],[260,120],[330,115],[355,100],[400,103],[410,135],[470,138],[510,128],[540,120],[600,114],[600,156],[530,150],[450,146],[380,150],[300,140],[175,137],[80,140],[0,145]]},
+   {id:'cric',n:'Cricoid cartilage',m:'cart',pts:[[160,80],[175,58],[220,50],[270,55],[320,75],[355,100],[330,115],[260,120],[185,118],[160,100]],lab:[258,88],sh:'Cricoid'},
+   {id:'ctm',n:'Cricothyroid membrane',m:'ctm',pts:[[0,99],[60,95],[120,89],[160,79],[162,88],[120,98],[60,104],[0,108]],lab:[70,82],sh:'CTM'},
+   {id:'t1',n:'First tracheal ring (T1)',m:'cart',pts:[[395,115],[420,108],[470,108],[510,115],[505,130],[460,138],[410,135]],lab:[452,123],sh:'T1'},
+   {id:'t2',n:'Second tracheal ring (T2)',m:'cart',pts:[[545,120],[572,112],[600,112],[600,142],[560,142]],lab:[578,128],sh:'T2'},
+   {id:'lum',n:'Airway lumen (air)',m:'air',pts:[[0,147],[80,142],[175,139],[300,142],[380,152],[450,148],[530,152],[600,158],[600,477],[0,477]],lab:[300,320],sh:'Airway (air)'},
+   {id:'airl',n:'Air–mucosa interface',m:'airline',line:[[0,145],[80,140],[175,137],[300,140],[380,150],[450,146],[530,150],[600,156]],lab:[96,156],sh:'Air–mucosa line'}
+  ],
+  tasks:['ctm','cric','t1']},
+ 'pearls':{plane:'L',name:'String of pearls',sec:'Longitudinal · cricoid and T1–T3',W:600,H:477,D:2.5,y:-1.45,
+  info:{t:'Longitudinal view: the string of pearls',us:'The tracheal rings look like dark beads (pearls) sitting on the bright air–mucosa line (the string). The cricoid is the larger, longer bead at the cephalad end, on the left.',an:'C-shaped tracheal rings are joined by annular ligaments. The cricoid sits above the first ring, and the CTM lies just above the cricoid.',pe:'Count T3, T2, T1 as you slide cephalad. The next bead is clearly bigger: that is the cricoid, and the CTM is just above it.'},
+  s:[
+   {id:'skin',n:'Skin',m:'skin',band:[0,8]},
+   {id:'sub',n:'Subcutaneous tissue',m:'fat',band:[8,28],lab:[540,18]},
+   {id:'strap',n:'Strap muscles',m:'musL',pts:[[0,28],[600,28],[600,122],[560,124],[480,122],[420,120],[370,112],[300,108],[260,100],[215,60],[150,52],[100,46],[0,46]],lab:[430,62]},
+   {id:'muc',n:'Mucosa and submucosa',m:'mucosa',pts:[[0,100],[10,92],[40,112],[100,120],[170,122],[215,108],[250,125],[258,140],[280,146],[330,146],[365,135],[390,138],[395,147],[420,152],[455,150],[500,145],[505,150],[530,154],[575,152],[600,150],[600,161],[520,160],[450,158],[380,148],[300,144],[260,146],[220,148],[160,140],[100,133],[0,126]]},
+   {id:'cric',n:'Cricoid cartilage',m:'cart',pts:[[5,60],[30,48],[90,52],[150,68],[200,88],[215,108],[170,122],[100,120],[40,112],[10,92]],lab:[108,88],sh:'Cricoid'},
+   {id:'t1',n:'First tracheal ring (T1)',m:'cart',pts:[[255,128],[270,117],[310,114],[355,120],[365,135],[330,146],[280,146],[258,140]],lab:[310,131],sh:'T1'},
+   {id:'t2',n:'Second tracheal ring (T2)',m:'cart',pts:[[390,135],[405,127],[440,128],[462,138],[455,150],[420,152],[395,147]],lab:[426,140],sh:'T2'},
+   {id:'t3',n:'Third tracheal ring (T3)',m:'cart',pts:[[500,138],[515,130],[560,130],[582,140],[575,152],[530,154],[505,150]],lab:[541,142],sh:'T3'},
+   {id:'lum',n:'Airway lumen (air)',m:'air',pts:[[0,130],[100,137],[160,144],[220,152],[260,150],[300,148],[380,152],[450,162],[520,164],[600,165],[600,477],[0,477]],lab:[300,320],sh:'Airway (air)'},
+   {id:'airl',n:'Air–mucosa interface (the string)',m:'airline',line:[[0,128],[100,135],[160,142],[220,150],[260,148],[300,146],[380,150],[450,160],[520,162],[600,163]],lab:[150,155],sh:'Air–mucosa line'}
+  ],
+  tasks:['cric','t2','airl']}
+};
+const ORDER_T=['thyroid','ctm-t','cricoid-t','ring-t'],ORDER_L=['ctm-l','pearls'];
+const STEPS=[
+ {k:'T',t:'Thyroid cartilage',d:'Probe <b>transverse</b> (across the neck) on the Adam’s apple, probe indicator to the patient’s right. Find the <b>hyperechoic inverted V</b>.',v:'thyroid'},
+ {k:'A',t:'Airline',d:'Slide <b>caudally</b> (toward the chest). The V disappears and a <b>bright air line</b> appears: the CTM.',v:'ctm-t'},
+ {k:'C',t:'Cricoid cartilage',d:'Keep sliding caudally. A <b>thick, hypoechoic, C-shaped arch</b> appears.',v:'cricoid-t'},
+ {k:'A',t:'Airline again: find the CTM and mark it',d:'Slide <b>cephalad</b> (toward the chin) back to the air line between thyroid and cricoid. Centre it and mark the skin.',v:'ctm-t'},
+ {k:'1',t:'String of pearls',d:'Turn the probe <b>sagittal</b> (lengthwise, along the midline). Find the dark tracheal rings (<b>pearls</b>) on the bright air line.',v:'pearls'},
+ {k:'2',t:'Mother pearl and CTM',d:'Slide <b>cephalad</b> to the larger cricoid (<b>mother pearl</b>). The CTM is just above it, below the thyroid cartilage.',v:'ctm-l'}
+];
+const MAT={ // fill, outline colour (console), label colour
+ skin:{f:'#e6b298',s:'#b97a62',c:'#f2c7b1'},fat:{f:'url(#pFat)',s:'#d6b25a',c:'#ffe08a'},fat2:{f:'url(#pFat2)',s:'#d8bf7a',c:'#ffe7a3'},
+ musX:{f:'url(#pMusX)',s:'#9c3f36',c:'#ff9c8f'},musL:{f:'url(#pMusL)',s:'#9c3f36',c:'#ff9c8f'},
+ cart:{f:'url(#pCart)',s:'#4f86b0',c:'#8fd0ff'},ctm:{f:'#2fbf7c',s:'#167a4c',c:'#6ff5b0'},
+ air:{f:'url(#gAir)',s:'#4b5d86',c:'#aebcff'},airline:{f:'none',s:'#ee8aa0',c:'#aebcff'},mucosa:{f:'#efb0bb',s:'#d68a99',c:'#ffb3c6'},
+ gland:{f:'url(#pGland)',s:'#7d2f26',c:'#ffb36b'},eso:{f:'url(#pEso)',s:'#9a4a52',c:'#ff9fb0'},none:{f:'none',s:'#e8f0f2',c:'#e8f0f2'}
+};
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;};
+function smooth(pts,closed,W=1e9,H=1e9){ // Catmull-Rom → cubic Bézier; straight along the frame edges
+ const n=pts.length;if(n<3)return 'M'+pts.map(p=>p.join(',')).join('L');
+ const E=p=>p[0]<=0||p[0]>=W||p[1]>=H;// frame edge
+ const g=i=>closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))];
+ let d=`M${pts[0][0]},${pts[0][1]}`;const L=closed?n:n-1;
+ for(let i=0;i<L;i++){let p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);const t=.18;if(E(p0)&&E(p1))p0=p1;if(E(p2)&&E(p3))p3=p2;
+  if(E(p1)&&E(p2)){d+=`L${p2[0]},${p2[1]}`;continue;}
+  d+=`C${(p1[0]+(p2[0]-p0[0])*t).toFixed(1)},${(p1[1]+(p2[1]-p0[1])*t).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])*t).toFixed(1)},${(p2[1]-(p3[1]-p1[1])*t).toFixed(1)} ${p2[0]},${p2[1]}`;}
+ return closed?d+'Z':d;}
+function shapeD(s,W,H=477){
+ if(s.band)return `M-14,${s.band[0]}H${W+14}V${s.band[1]}H-14Z`;
+ const P=a=>a.map(([x,y])=>[x<=0?-14:x>=W?W+14:x,y>=H?H+14:y]);
+ if(s.ell)return s.ell.map(([cx,cy,rx,ry])=>`M${cx-rx},${cy}a${rx},${ry} 0 1,0 ${2*rx},0a${rx},${ry} 0 1,0 ${-2*rx},0Z`).join('');
+ if(s.line)return smooth(s.line,false);
+ return smooth(P(s.pts),true,W,H);}
+
+/* ================= CONSOLE (SVG) ================= */
+const svg=$('us');
+const DEFS=`<defs>
+<pattern id="pFat" width="22" height="18" patternUnits="userSpaceOnUse"><rect width="22" height="18" fill="#f3d77f"/><g fill="#f8e6a6" stroke="#d9b75a" stroke-width=".8"><ellipse cx="6" cy="5" rx="5.2" ry="4.2"/><ellipse cx="17" cy="6" rx="4.6" ry="4.6"/><ellipse cx="11" cy="13.5" rx="5.4" ry="4"/><ellipse cx="0" cy="13" rx="3.4" ry="3.6"/><ellipse cx="22" cy="13" rx="3.4" ry="3.6"/></g></pattern>
+<pattern id="pFat2" width="22" height="18" patternUnits="userSpaceOnUse"><rect width="22" height="18" fill="#f2e2ad"/><g fill="#f8eecb" stroke="#dcc382" stroke-width=".7"><ellipse cx="6" cy="5" rx="5" ry="4"/><ellipse cx="17" cy="6" rx="4.4" ry="4.4"/><ellipse cx="11" cy="13.5" rx="5" ry="3.8"/></g></pattern>
+<pattern id="pMusX" width="34" height="28" patternUnits="userSpaceOnUse"><rect width="34" height="28" fill="#b65b50"/><g fill="#cf7d70" stroke="#a84d43" stroke-width=".6"><path d="M1 1.5l7-.5 3 4-1.5 5.5-6.5 1L1 7z"/><path d="M12.5 1l8 .5 2 5-3.5 4.5-6-1-1.5-5z"/><path d="M24 1.5l8.5 0 .5 6.5-4 3-5.5-2.5z"/><path d="M2 13.5l6.5-.5 3.5 4.5-2 6-6 .5L1 19z"/><path d="M13.5 12.5l7 1 1.5 6-4 5-5.5-1.5-1-6z"/><path d="M24.5 13l7.5 1 1 6.5-5 4-4.5-3z"/></g></pattern>
+<pattern id="pMusL" width="90" height="9" patternUnits="userSpaceOnUse"><rect width="90" height="9" fill="#b85d52"/><path d="M0 2.2q22-1.2 45 0t45 0M0 6.6q22 1.2 45 0t45 0" fill="none" stroke="#d68a7c" stroke-width="2.2"/><path d="M20 2.2v4.4M66 6.6v2.4" stroke="#a24d43" stroke-width=".6"/></pattern>
+<pattern id="pCart" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="16" height="14" fill="#bcdcf0"/><g fill="#96bfdc"><ellipse cx="4" cy="4" rx="2" ry="1.4"/><ellipse cx="6.8" cy="4.6" rx="1.6" ry="1.2"/><ellipse cx="12" cy="10" rx="2" ry="1.4"/><ellipse cx="14.6" cy="10.8" rx="1.4" ry="1.1"/><ellipse cx="3" cy="11" rx="1.4" ry="1"/></g></pattern>
+<pattern id="pGland" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#a9483b"/><g fill="#cf7462" stroke="#8c362b" stroke-width=".8"><circle cx="4.5" cy="4.5" r="3.4"/><circle cx="12.5" cy="5" r="2.8"/><circle cx="8" cy="12" r="3.4"/><circle cx="0" cy="12" r="2.4"/><circle cx="16" cy="12" r="2.4"/></g></pattern>
+<pattern id="pEso" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#cf7f86"/><path d="M0 3h12M0 8h12" stroke="#e5a2a8" stroke-width="1.6"/></pattern>
+<pattern id="pConn" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#f1e2c8"/><path d="M0 8q15-5 30 0t30 0M0 22q15-5 30 0t30 0" fill="none" stroke="#e6d2b0" stroke-width="1.2"/></pattern>
+<radialGradient id="gAir" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#34465d"/><stop offset="1" stop-color="#18222f"/></radialGradient>
+<filter id="wob" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+<filter id="inS" x="-3%" y="-3%" width="106%" height="106%"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/><feComposite in="SourceAlpha" in2="b" operator="arithmetic" k2="1" k3="-1" result="e"/><feFlood flood-color="#2a1208" flood-opacity=".42"/><feComposite in2="e" operator="in" result="s"/><feOffset in="b" dx="3" dy="4" result="bo"/><feComposite in="SourceAlpha" in2="bo" operator="arithmetic" k2="1" k3="-1" result="e2"/><feFlood flood-color="#ffffff" flood-opacity=".3"/><feComposite in2="e2" operator="in" result="h"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/><feMergeNode in="h"/></feMerge></filter>
+<filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>`;
+const S={v:'thyroid',mode:'us',labels:true,all:false,meas:false,task:false,zoom:1,sel:null,mp:[],taskI:0,score:0};
+let G={};
+function anatDraw(g,v){
+ const W=v.W,H=v.H;el('rect',{x:-15,y:-15,width:W+30,height:H+30,fill:'url(#pConn)'},g);
+ for(const s of v.s){const m=MAT[s.m],d=shapeD(s,W,H);if(s.m==='none')continue;
+  if(s.m==='airline'){el('path',{d,fill:'none',stroke:'#f6b9c6','stroke-width':6,'stroke-linecap':'round'},g);el('path',{d,fill:'none',stroke:m.s,'stroke-width':2.2,'stroke-linecap':'round'},g);}
+  else{el('path',{d,fill:m.f,stroke:m.s,'stroke-width':1.3,filter:s.band?null:'url(#inS)'},g);if(s.m==='skin')el('path',{d:`M-14,1.5H${W+14}`,stroke:'#a56450','stroke-width':3},g);}}
+}
+function buildConsole(){
+ const v=V[S.v],W=v.W,H=v.H;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=DEFS;
+ G.img=el('image',{href:`img/${S.v}.jpg`,x:0,y:0,width:W,height:H,preserveAspectRatio:'none'},svg);
+ G.anat=el('g',{filter:'url(#wob)'},svg);anatDraw(G.anat,v);
+ G.cadG=el('g',{},svg);G.cad=G.cmpRect=G.cmpLine=G.ctx=null;
+ if(v.cad){const cp=el('clipPath',{id:'cmpClip'},svg.querySelector('defs'));G.cmpRect=el('rect',{x:W/2,y:0,width:W,height:H},cp);
+  G.cad=el('image',{href:`img/cad-${S.v}.jpg`,x:0,y:0,width:W,height:H,preserveAspectRatio:'none'},G.cadG);
+  G.cmpLine=el('g',{},svg);el('line',{x1:0,x2:0,y1:0,y2:H,stroke:'#4fd6c4','stroke-width':2.5},G.cmpLine);el('circle',{cx:0,cy:H/2,r:13,fill:'#4fd6c4'},G.cmpLine);el('path',{d:`M-5,${H/2-5}l-4,5 4,5M5,${H/2-5}l4,5-4,5`,stroke:'#05080a','stroke-width':2,fill:'none'},G.cmpLine);
+  const iw=W*.3,ih=iw*364/532;G.ctx=el('g',{},svg);el('rect',{x:W-iw-10,y:H-ih-10,width:iw+4,height:ih+4,rx:5,fill:'#05080a',stroke:'#4fd6c4','stroke-width':1.5},G.ctx);
+  el('image',{href:`img/ctx-${S.v}.jpg`,x:W-iw-8,y:H-ih-8,width:iw,height:ih},G.ctx);const ct=el('text',{x:W-iw-4,y:H-ih-16,fill:'#cfe0e3','font-family':'JetBrains Mono, monospace','font-size':10},G.ctx);ct.textContent='WHOLE NECK';}
+ G.outl=el('g',{fill:'none','stroke-linejoin':'round'},svg);
+ G.sel=el('g',{},svg);G.hit=el('g',{},svg);G.lab=el('g',{'font-family':'Archivo, system-ui, sans-serif','font-weight':'700','text-anchor':'middle','dominant-baseline':'middle'},svg);G.meas=el('g',{},svg);
+ for(const s of v.s){
+  const m=MAT[s.m],d=shapeD(s,W,H);
+  if(s.m!=='none'){
+   if(s.m!=='skin'&&s.m!=='fat'&&s.m!=='mucosa')el('path',{d,stroke:m.c,'stroke-width':s.m==='airline'?2.4:1.8,'stroke-dasharray':s.m==='air'?'5 4':null,opacity:.95},G.outl);
+  }
+  const hp=el('path',{d,fill:s.line?'none':'transparent',stroke:'transparent','stroke-width':s.line?16:0,'data-id':s.id,style:'cursor:pointer'},G.hit);
+ }
+ // depth ticks + orientation marker
+ const tk=el('g',{stroke:'#cfe0e3','stroke-width':1.2,opacity:.9},svg),pc=H/v.D;
+ for(let d=0;d<=v.D*2;d++){const y=Math.min(d*pc/2,H-1);el('line',{x1:W-(d%2?6:12),x2:W,y1:y,y2:y},tk);}
+ G.tick=el('g',{'font-family':'JetBrains Mono, monospace','font-size':11,fill:'#cfe0e3','text-anchor':'end'},svg);
+ for(let d=1;d<v.D;d++){const t=el('text',{x:W-16,y:d*pc+4},G.tick);t.textContent=d+' cm';}
+ el('circle',{cx:12,cy:12,r:5,fill:'#4fd6c4'},svg);
+ applyMode();drawLabels();drawSel();drawMeas();
+ $('secT').innerHTML=v.sec+(v.verify?'<span class="verify">tracing to verify</span>':'');
+ $('stProbe').innerHTML=`Linear · <b>${v.plane==='T'?'Transverse':'Longitudinal'}</b>`;
+ $('stDepth').innerHTML=`Depth <b>${v.D} cm</b> · probe indicator <b>${v.plane==='T'?"patient's right":'cephalad'}</b>`;
+}
+function fsz(){const r=svg.getBoundingClientRect();return r.width?V[S.v].W/r.width:1;}
+function drawLabels(){
+ G.lab.innerHTML='';if(!S.labels)return;
+ const k=fsz(),fs=Math.max(9,12.5*k),seen=new Set(),dark=S.mode==='anat';
+ if(S.mode==='cad'&&!S.cmp&&V[S.v].cad){for(const[x,y,t]of V[S.v].cad.labs){const e=el('text',{x,y,'font-size':fs.toFixed(1),fill:'#fff',stroke:'rgba(0,0,0,.85)','stroke-width':(fs/3.6).toFixed(2),'paint-order':'stroke','pointer-events':'none'},G.lab);e.textContent=t;fitLab(e);}return;}
+ if(S.cmp)return;
+ for(const s of V[S.v].s){if(!s.lab||seen.has(s.id)||(dark&&s.id==='rev'))continue;seen.add(s.id);
+  const t=el('text',{x:s.lab[0],y:s.lab[1],'font-size':fs.toFixed(1),fill:dark?'#1d1a18':MAT[s.m].c,stroke:dark?'rgba(255,255,255,.85)':'rgba(0,0,0,.85)','stroke-width':(fs/3.6).toFixed(2),'paint-order':'stroke','pointer-events':'none'},G.lab);
+  t.textContent=s.sh||s.n;fitLab(t);}
+ G.tick.setAttribute('font-size',(11*k).toFixed(1));
+}
+function fitLab(t){try{const b=t.getBBox(),W=V[S.v].W,p=4;let dx=0;if(b.x<p)dx=p-b.x;else if(b.x+b.width>W-p)dx=W-p-(b.x+b.width);if(dx)t.setAttribute('x',+t.getAttribute('x')+dx);}catch(_){}}
+function applyMode(){
+ const m=S.mode;G.img.style.display=m==='anat'?'none':'';
+ G.anat.style.display=(m==='us'||m==='cad')?'none':'';G.anat.setAttribute('opacity',m==='ov'?.42:1);
+ const v=V[S.v];if(G.cad){const cmp=S.cmp&&(m==='us'||m==='cad');G.cadG.style.display=(m==='cad'||cmp)?'':'none';cmp?G.cad.setAttribute('clip-path','url(#cmpClip)'):G.cad.removeAttribute('clip-path');G.cmpLine.style.display=cmp?'':'none';G.ctx.style.display=m==='cad'&&!cmp?'':'none';if(cmp){G.img.style.display='';setCmp(S.cx??v.W/2);}}
+ G.hit.style.pointerEvents=(m==='cad'||S.cmp)?'none':'';
+ G.outl.style.display=((S.all||m==='ov')&&m!=='cad'&&!S.cmp)?'':'none';G.outl.setAttribute('opacity',m==='anat'?.0:1);
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ drawLabels();
+}
+function drawSel(){
+ G.sel.innerHTML='';if(!S.sel)return;
+ for(const s of V[S.v].s)if(s.id===S.sel){const d=shapeD(s,V[S.v].W,V[S.v].H);el('path',{d,fill:s.line?'none':'rgba(79,214,196,.18)',stroke:'#4fd6c4','stroke-width':s.line?5:2.6,filter:'url(#glow)','stroke-linejoin':'round'},G.sel);}
+}
+function drawMeas(){
+ G.meas.innerHTML='';const p=S.mp,k=fsz();if(!p.length)return;
+ const c='#ffe066';
+ for(const q of p){el('circle',{cx:q[0],cy:q[1],r:4*k,fill:'none',stroke:c,'stroke-width':1.8*k},G.meas);el('path',{d:`M${q[0]-7*k},${q[1]}h${14*k}M${q[0]},${q[1]-7*k}v${14*k}`,stroke:c,'stroke-width':1.4*k},G.meas);}
+ if(p.length===2){const[a,b]=p,mm=Math.hypot(b[0]-a[0],b[1]-a[1])/(V[S.v].H/V[S.v].D)*10;
+  el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,'stroke-width':1.6*k,'stroke-dasharray':`${5*k} ${4*k}`},G.meas);
+  const t=el('text',{x:(a[0]+b[0])/2+8*k,y:(a[1]+b[1])/2-8*k,fill:c,'font-size':13*k,'font-family':'JetBrains Mono, monospace','font-weight':600,stroke:'#000','stroke-width':3*k,'paint-order':'stroke'},G.meas);t.textContent=mm.toFixed(1)+' mm';
+  msg(`Distance ${mm.toFixed(1)} mm. Tap again to start a new measurement.`);}
+}
+function setCmp(x){const v=V[S.v];x=Math.max(0,Math.min(v.W,x));S.cx=x;if(G.cmpRect){G.cmpRect.setAttribute('x',x);G.cmpLine.setAttribute('transform',`translate(${x},0)`);}}
+let cmpDrag=false;
+svg.addEventListener('pointerdown',e=>{if(!S.cmp||!G.cad)return;cmpDrag=true;svg.setPointerCapture(e.pointerId);setCmp(ptFromEvt(e)[0]);});
+svg.addEventListener('pointermove',e=>{if(cmpDrag)setCmp(ptFromEvt(e)[0]);});
+svg.addEventListener('pointerup',()=>cmpDrag=false);
+function msg(t,cls=''){const m=$('msg');m.textContent=t;m.className='msg '+cls;}
+function ptFromEvt(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const r=pt.matrixTransform(svg.getScreenCTM().inverse());return[r.x,r.y];}
+function nameOf(id){return V[S.v].s.find(s=>s.id===id)?.n;}
+svg.addEventListener('click',e=>{
+ if(S.cmp)return;
+ if(S.meas){const p=ptFromEvt(e);if(S.mp.length>=2)S.mp=[];S.mp.push(p);if(S.mp.length===1)msg('Tap the second point');drawMeas();return;}
+ const id=e.target.closest('[data-id]')?.dataset.id;
+ if(S.task){const want=V[S.v].tasks[S.taskI];
+  if(id===want){S.score++;S.sel=id;drawSel();msg(`Correct: ${nameOf(id)}`,'ok');S.taskI++;setTimeout(nextTask,1100);}
+  else msg(id?`That is the ${nameOf(id).toLowerCase()}. Try again.`:'Nothing there. Try again.','no');return;}
+ S.sel=id||null;drawSel();showSel();
+});
+function showSel(){const b=$('sel');if(!S.sel){b.style.display='none';msg('Tap any structure to name it');return;}
+ const s=V[S.v].s.find(x=>x.id===S.sel);b.style.display='block';b.innerHTML='';const n=document.createElement('b');n.textContent=s.n;b.append(n,document.createTextNode(DESC[s.m]||''));msg(s.n);}
+const DESC={cart:'Hyaline cartilage looks dark (hypoechoic) on ultrasound, outlined by a bright perichondrium.',ctm:'A thin fibrous membrane. It shows up as a bright line lying just over the air–mucosa interface.',air:'Air reflects almost all the sound, so you see nothing true below the bright interface. Anything beneath it is artefact.',airline:'Where tissue meets air, a very bright line forms. Repeating copies below it are reverberations, not anatomy.',musX:'Muscle is mid-grey and speckled, wrapped in bright fascial lines.',musL:'Muscle cut along its length shows fine parallel striations.',fat:'Subcutaneous fat lies between skin and the strap muscles.',fat2:'Fat-filled space inside the larynx, around the vocal folds.',gland:'Thyroid tissue is uniformly bright grey, often called ground-glass.',eso:'Often lies a little to the left of the trachea, and you can see it move when the patient swallows.',mucosa:'The airway lining. Its inner surface forms the air–mucosa interface.',skin:'The first bright line at the top of the image.',none:'An artefact or region named on the scan.'};
+
+/* toolbar */
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.disabled)return;S.mode=b.dataset.m;applyMode();if(S.mode==='cad'&&!S.cmp)msg('Cross-section at the same level, cropped to the probe’s field (inset: whole neck)');});
+$('tLab').onclick=()=>{S.labels=!S.labels;$('tLab').setAttribute('aria-pressed',S.labels);$('tLab').querySelector('span').textContent=S.labels?'Labels on':'Labels off';drawLabels();window.N3&&N3.tags(S.labels);};
+$('tCmp').onclick=()=>{if(!V[S.v].cad)return;S.cmp=!S.cmp;$('tCmp').setAttribute('aria-pressed',S.cmp);if(S.cmp){S.meas=false;S.task=false;$('tMeas').setAttribute('aria-pressed',false);$('tTask').setAttribute('aria-pressed',false);S.cx=V[S.v].W/2;if(S.mode!=='us'&&S.mode!=='cad')S.mode='us';msg('Drag across the image: ultrasound on the left, cross-section on the right');}else msg('Tap any structure to name it');applyMode();};
+$('tAll').onclick=()=>{S.all=!S.all;$('tAll').setAttribute('aria-pressed',S.all);applyMode();};
+$('tMeas').onclick=()=>{S.meas=!S.meas;S.task=false;$('tTask').setAttribute('aria-pressed',false);$('tMeas').setAttribute('aria-pressed',S.meas);S.mp=[];drawMeas();msg(S.meas?'Tap two points to measure':'Tap any structure to name it');};
+$('tTask').onclick=()=>{S.task=!S.task;S.meas=false;S.mp=[];drawMeas();$('tMeas').setAttribute('aria-pressed',false);$('tTask').setAttribute('aria-pressed',S.task);
+ if(S.task){S.taskI=0;S.score=0;S.labels=false;$('tLab').setAttribute('aria-pressed',false);$('tLab').querySelector('span').textContent='Labels off';S.sel=null;drawSel();drawLabels();nextTask();}else msg('Tap any structure to name it');};
+function nextTask(){const t=V[S.v].tasks;if(!S.task)return;
+ if(S.taskI>=t.length){msg(`${S.score} of ${t.length} correct on this view. Pick another scan position to keep going.`,'ok');return;}
+ S.sel=null;drawSel();msg(`Task ${S.taskI+1}/${t.length}: tap the ${nameOf(t[S.taskI]).toLowerCase()}`);}
+$('tZoom').onclick=()=>{S.zoom=S.zoom===1?1.5:S.zoom===1.5?2:1;svg.style.width=(S.zoom*100)+'%';$('scr').classList.toggle('zoomed',S.zoom>1);$('tZoom').querySelector('span').textContent=`Zoom ${S.zoom}×`;requestAnimationFrame(()=>{const sc=$('scr');sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2;drawLabels();drawMeas();});};
+$('tFull').onclick=async()=>{const c=$('con');
+ try{if(document.fullscreenElement){await document.exitFullscreen();return;}await c.requestFullscreen();}
+ catch(_){c.classList.toggle('max');$('tFull').querySelector('span').textContent=c.classList.contains('max')?'Exit full screen':'Full screen';setTimeout(drawLabels,50);}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('con').classList.contains('max'))$('tFull').click();});
+new ResizeObserver(()=>{drawLabels();drawMeas();}).observe(svg);
+
+/* ================= VIEW SWITCHING / TEXT ================= */
+function chips(){
+ const mk=(ids,box)=>{$(box).innerHTML=ids.map(id=>`<button class="chip" data-v="${id}">${V[id].name}</button>`).join('');};
+ mk(ORDER_T,'chT');mk(ORDER_L,'chL');
+ document.querySelectorAll('.chip[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+ $('steps').innerHTML=STEPS.map((s,i)=>`<li><button data-i="${i}"><span class="k">${s.k}</span><span><b>${s.t}</b><span>${s.d}</span></span></button></li>`).join('');
+ $('steps').onclick=e=>{const b=e.target.closest('button');if(b){curStep=+b.dataset.i;go(STEPS[curStep].v);}};
+}
+let curStep=0;
+function go(id,from3d){
+ if(!V[id])return;S.v=id;S.sel=null;S.mp=[];
+ const hasCad=!!V[id].cad;document.querySelector('[data-m=cad]').disabled=!hasCad;$('tCmp').disabled=!hasCad;
+ if(!hasCad){if(S.mode==='cad')S.mode='us';if(S.cmp){S.cmp=false;$('tCmp').setAttribute('aria-pressed',false);}}
+ S.cx=null;buildConsole();showSel();
+ const I=V[id].info;$('iT').textContent=I.t;$('iUS').textContent=I.us;$('iAn').textContent=I.an;$('iPe').textContent=I.pe;
+ document.querySelectorAll('.chip[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===id));
+ if(!STEPS[curStep]||STEPS[curStep].v!==id)curStep=STEPS.findIndex(s=>s.v===id);
+ document.querySelectorAll('#steps button').forEach((b,i)=>b.setAttribute('aria-current',i===curStep));
+ if(S.task){S.taskI=0;S.score=0;nextTask();}
+ if(!from3d&&window.N3)N3.moveTo(id);
+ try{if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);}catch(_){}
+}
+
+/* ================= 3D NECK ================= */
+function init3D(){
+ const box=$('v3');
+ if(!window.THREE||!THREE.GLTFLoader){$('err3').style.display='grid';$('load3')&&$('load3').remove();return null;}
+ let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(_){ $('err3').style.display='grid';$('load3')&&$('load3').remove();return null;}
+ R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.localClippingEnabled=true;box.prepend(R.domElement);
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,300);
+ const HOME=/[?&]side/.test(location.search)?{p:new THREE.Vector3(-30,3,15),t:new THREE.Vector3(0,.4,10.8)}:{p:new THREE.Vector3(-10.5,4.2,32),t:new THREE.Vector3(.4,-.2,10.9)};
+ cam.position.copy(HOME.p);
+ const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.target.copy(HOME.t);ctl.enableDamping=true;ctl.minDistance=6;ctl.maxDistance=80;ctl.enablePan=false;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8d7d72,.8));
+ const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(-8,12,30);scene.add(dl);
+ const dl2=new THREE.DirectionalLight(0xcfe4ff,.35);dl2.position.set(14,-4,-10);scene.add(dl2);
+ // BodyParts3D meshes (cm; x = patient's left, y = up, z = anterior)
+ const GRP={thyroid_cartilage:'cart',cricoid:'cart',ctm:'ctm',trachea:'cart',epiglottis:'cart',hyoid:'bone',arytenoid_l:'cart',arytenoid_r:'cart',thyrohyoid_membrane_l:'memb',thyrohyoid_membrane_r:'memb',cricothyroid_l1:'ctmus',cricothyroid_l2:'ctmus',cricothyroid_r1:'ctmus',cricothyroid_r2:'ctmus',vocalis_l:'vf',vocalis_r:'vf',thyroid_isthmus:'gland',thyroid_lobe_l:'gland',thyroid_lobe_r:'gland',sternohyoid_l:'strap',sternohyoid_r:'strap',sternothyroid_l:'strap',sternothyroid_r:'strap',thyrohyoid_l:'strap',thyrohyoid_r:'strap',omohyoid_l:'strap',omohyoid_r:'strap',scm_l:'scm',scm_r:'scm',esophagus:'eso',c3:'bone',c4:'bone',c5:'bone',c6:'bone',c7:'bone',d3:'disc',d4:'disc',d5:'disc',d6:'disc',d7:'disc',clavicle_l:'bone',clavicle_r:'bone',manubrium:'bone',mandible:'jaw',skin:'skin'};
+ const LOOK={cart:[0xbad8ee,{roughness:.32}],ctm:[0x2fbf7c,{roughness:.5,emissive:0x0d3d25}],bone:[0xefe5d0,{roughness:.55}],jaw:[0xefe5d0,{roughness:.55}],disc:[0x9fc4d6,{}],memb:[0xd8cfae,{transparent:true,opacity:.55,depthWrite:false}],ctmus:[0xc4574b,{}],vf:[0xd9838a,{}],gland:[0xa8473a,{roughness:.7}],strap:[0xc6594e,{transparent:true,opacity:.6,depthWrite:false}],scm:[0xb34c42,{transparent:true,opacity:.42,depthWrite:false}],eso:[0xd4868d,{}],skin:[0xeab89d,{transparent:true,opacity:.14,depthWrite:false,roughness:.9}]};
+ const LAYER={skin:'skin',strap:'muscle',scm:'muscle',ctmus:'muscle',vf:'muscle',gland:'gland',bone:'bone',disc:'bone',jaw:'jaw'};
+ const layers={skin:[],muscle:[],gland:[],bone:[],jaw:[]},meshes={};
+ const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),0),CP=[clip];let secOn=false;
+ const mats=[];
+ // skin surface depth in front of the airway (ray-cast from the model), by height y
+ const SK=[[-3,12.57],[-2,12.53],[-1.5,12.55],[-1,12.59],[-.5,12.68],[0,12.8],[.5,12.96],[1,13.22],[1.5,13.64],[1.75,13.99],[2,14.72]];
+ const skinZ=y=>{if(y<=SK[0][0])return SK[0][1];for(let i=1;i<SK.length;i++)if(y<=SK[i][0]){const[a,b]=[SK[i-1],SK[i]],t=(y-a[0])/(b[0]-a[0]);return a[1]+t*(b[1]-a[1]);}return SK[SK.length-1][1];};
+ // probe
+ const probe=new THREE.Group();scene.add(probe);
+ // linear probe: lofted rounded-rectangle sections, footprint on the skin (z=0), handle along +z
+ const rr=(w,d,r,n)=>{const pts=[],hw=w/2,hd=d/2;r=Math.min(r,hw,hd);const C=[[hw-r,hd-r,0],[-hw+r,hd-r,Math.PI/2],[-hw+r,-hd+r,Math.PI],[hw-r,-hd+r,Math.PI*1.5]];for(const[cx,cy,a0]of C)for(let i=0;i<=n;i++){const a=a0+i/n*Math.PI/2;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}return pts;};
+ function loft(st,caps=true){const N=rr(1,1,.1,6).length,pos=[],idx=[];st.forEach(([z,w,d,r])=>rr(w,d,r,6).forEach(([x,y])=>pos.push(x,y,z)));
+  for(let k=0;k<st.length-1;k++)for(let i=0;i<N;i++){const a=k*N+i,b=k*N+(i+1)%N,c=a+N,d=b+N;idx.push(a,c,b,b,c,d);}
+  const cap=(k,flip)=>{const c=pos.length/3;const[z]=st[k];pos.push(0,0,z);for(let i=0;i<N;i++){const a=k*N+i,b=k*N+(i+1)%N;flip?idx.push(c,b,a):idx.push(c,a,b);}};if(caps){cap(0,true);cap(st.length-1,false);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+ const pm=new THREE.MeshStandardMaterial({color:0xe9edf0,roughness:.38,metalness:.05,side:THREE.DoubleSide}),pacc=new THREE.MeshStandardMaterial({color:0x2bb3a3,roughness:.4,side:THREE.DoubleSide}),plens=new THREE.MeshStandardMaterial({color:0x3a434a,roughness:.7});
+ const shell=new THREE.Mesh(loft([[.12,4.0,1.0,.3],[.5,4.1,1.1,.4],[1.2,3.9,1.15,.5],[2.0,2.7,1.15,.55],[2.6,2.1,1.1,.5],[3.9,1.9,1.05,.48],[4.7,1.6,.95,.42],[5.1,.9,.8,.35]]),pm);probe.add(shell);
+ const lens=new THREE.Mesh(loft([[0,3.8,.85,.28],[.14,3.85,.9,.3]]),plens);probe.add(lens);
+ const band=new THREE.Mesh(loft([[2.62,2.13,1.13,.52],[2.9,2.1,1.12,.51]],false),pacc);probe.add(band);
+ const cable=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,5.0),new THREE.Vector3(0,0,6.2),new THREE.Vector3(0,.7,7.4),new THREE.Vector3(0,2.3,8.4),new THREE.Vector3(0,4.5,9)]),40,.2,12),new THREE.MeshStandardMaterial({color:0x2a3034,roughness:.55}));probe.add(cable);
+ const mk=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),new THREE.MeshStandardMaterial({color:0x2bb3a3,emissive:0x1f6f66}));mk.position.set(-2.02,0,.9);probe.add(mk);
+ const beamG=new THREE.PlaneGeometry(1,1);
+ const fade=document.createElement('canvas');fade.width=fade.height=128;{const g=fade.getContext('2d');const gv=g.createLinearGradient(0,0,0,128);gv.addColorStop(0,'rgba(0,200,180,.75)');gv.addColorStop(.4,'rgba(0,190,175,.4)');gv.addColorStop(1,'rgba(0,170,160,0)');g.fillStyle=gv;g.fillRect(0,0,128,128);g.globalCompositeOperation='destination-in';const gh=g.createLinearGradient(0,0,128,0);gh.addColorStop(0,'rgba(0,0,0,0)');gh.addColorStop(.12,'rgba(0,0,0,1)');gh.addColorStop(.88,'rgba(0,0,0,1)');gh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gh;g.fillRect(0,0,128,128);}
+ const beamT=new THREE.CanvasTexture(fade);beamT.encoding=THREE.sRGBEncoding;
+ const beamM=new THREE.MeshBasicMaterial({map:beamT,transparent:true,side:THREE.DoubleSide,depthWrite:false,depthTest:false,toneMapped:false});
+ const beam=new THREE.Mesh(beamG,beamM);beam.rotation.x=Math.PI/2;beam.renderOrder=999;probe.add(beam);const NOBEAM=/[?&]nobeam/.test(location.search);beam.visible=!NOBEAM;
+ const texL=new THREE.TextureLoader(),TEXC={};
+ function scanTex(id){if(!TEXC[id]){const t=texL.load(`img/${id}.jpg`);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.wrapS=THREE.RepeatWrapping;if(V[id].plane==='L'){t.repeat.x=-1;t.offset.x=1;}TEXC[id]=t;}return TEXC[id];}
+ const beamE=new THREE.LineSegments(new THREE.EdgesGeometry(beamG),new THREE.LineBasicMaterial({color:0x4fd6c4,transparent:true,opacity:0}));beamE.rotation.x=Math.PI/2;probe.add(beamE);beamE.visible=!NOBEAM;
+ function sizeBeam(id){const v=V[id],w=v.W/(v.H/v.D),h=v.D;for(const b of[beam,beamE]){b.scale.set(w,h,1);b.position.z=-h/2;}}
+ // labels with leader lines
+ const lead=document.createElementNS(NS,'svg');lead.setAttribute('class','lead3');box.appendChild(lead);
+ const tags=[['Hyoid bone',[.9,3.7,12.4],null],['Thyroid cartilage',[.9,1.7,11.9],'thyroid'],['Cricothyroid membrane',[0,.15,11.6],'ctm-t'],['Cricoid cartilage',[.7,-.35,10.9],'cricoid-t'],['Thyroid gland',[1.5,-.9,10.6],'ring-t'],['Tracheal rings',[-.7,-3.0,10.5],'ring-t'],['Trachea',[.3,-4.8,10.6],null]].map(([t,p,v])=>{const d=document.createElement('div');d.className='tag3';d.textContent=t;box.appendChild(d);const ln=el('path',{fill:'none',stroke:'#5b6b72','stroke-width':1.1},lead),dot=el('circle',{r:3,fill:'#1d2427'},lead);return{d,ln,dot,p:new THREE.Vector3(...p),v};});
+ let showTags=true;
+ const hud=document.createElement('div');hud.className='hud3';box.appendChild(hud);
+ const KEY={'thyroid':['thyroid_cartilage'],'ctm-t':['ctm'],'cricoid-t':['cricoid'],'ring-t':['trachea','thyroid_isthmus'],'ctm-l':['ctm','cricoid'],'pearls':['trachea','cricoid']};
+ let ready=false,pending=null;
+ new THREE.GLTFLoader().load('neck.json',g=>{
+  g.scene.traverse(o=>{if(!o.isMesh)return;const k=o.name in GRP?o.name:(o.parent&&o.parent.name);const grp=GRP[k]||'bone';
+   o.geometry.computeVertexNormals();const[c,opt]=LOOK[grp];
+   const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:0,side:THREE.DoubleSide},opt));o.material=m;mats.push(m);
+   if(grp==='skin')o.renderOrder=10;meshes[k]=o;const L=LAYER[grp];if(L)layers[L].push(o);});
+  scene.add(g.scene);
+  g.scene.updateMatrixWorld(true);window.__bb={};for(const k of['ctm','cricoid','thyroid_cartilage','cricothyroid_l1','cricothyroid_r1']){if(meshes[k]){const b=new THREE.Box3().setFromObject(meshes[k]);window.__bb[k]=[b.min.toArray().map(v=>+v.toFixed(2)),b.max.toArray().map(v=>+v.toFixed(2))];}}
+  if(meshes.ctm){g.scene.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(meshes.ctm),c=bb.getCenter(new THREE.Vector3());const t=tags.find(t=>t.v==='ctm-t');if(t)t.p.set(c.x,c.y-.3,c.z-.2);window.__ctm=[c.x,c.y,bb.min.z,bb.max.z];}
+  if(/[?&]side/.test(location.search))layers.gland.forEach(m=>{m.material.transparent=true;m.material.opacity=.22;m.material.depthWrite=false;});
+  layers.muscle.forEach(m=>m.visible=false);layers.jaw.forEach(m=>m.visible=false);
+  ready=true;$('load3').remove();if(pending)moveTo(pending);});
+ // state & animation
+ let tgt={y:1.6,rot:0},cur={y:1.6,rot:0},drag=false,camGoal=null,lastPlane=null;
+ ctl.addEventListener('start',()=>{camGoal=null;});
+ const CAMS={T:{p:[2.5,9,18],t:[0,0,10.6]},L:{p:[12.5,1.2,14.5],t:[0,0,11]}};
+ function aimCam(plane,y){const c=CAMS[plane];camGoal={p:new THREE.Vector3(c.p[0],c.p[1]+y,c.p[2]),t:new THREE.Vector3(c.t[0],c.t[1]+y,c.t[2])};}
+ function moveTo(id){const v=V[id];hud.innerHTML=`<b>${v.plane==='T'?'Transverse':'Longitudinal'}</b> · ${v.name}`;tgt.y=v.y;tgt.rot=v.plane==='L'?Math.PI/2:0;sizeBeam(id);
+  if(!ready){pending=id;return;}
+  for(const k in meshes){const m=meshes[k].material;if(m.emissive&&k!=='ctm')m.emissive.setHex(0);}
+  for(const k of KEY[id]||[])if(meshes[k])meshes[k].material.emissive.setHex(k==='ctm'?0x2fbf7c:0x2a6c9e);
+  if(!(KEY[id]||[]).includes('ctm')&&meshes.ctm)meshes.ctm.material.emissive.setHex(0x0d3d25);
+  tags.forEach(t=>t.d.classList.toggle('hot',t.v===id||(id==='ctm-l'&&t.v==='ctm-t')||(id==='pearls'&&(t.v==='cricoid-t'||t.v==='ring-t'))));
+  if(secOn&&(lastPlane!==v.plane||!camGoal))aimCam(v.plane,v.y);lastPlane=v.plane;}
+ const applyClip=()=>{mats.forEach(m=>{m.clippingPlanes=secOn?CP:null;m.needsUpdate=true;});};
+ const ray=new THREE.Raycaster(),mp=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),-12.8),hitP=new THREE.Vector3();
+ const setMp=e=>{const r=R.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);};
+ R.domElement.addEventListener('pointerdown',e=>{setMp(e);ray.setFromCamera(mp,cam);if(ray.intersectObject(probe,true).length){drag=true;ctl.enabled=false;R.domElement.setPointerCapture(e.pointerId);}});
+ R.domElement.addEventListener('pointermove',e=>{setMp(e);ray.setFromCamera(mp,cam);if(drag){if(ray.ray.intersectPlane(plane,hitP)){tgt.y=Math.max(-3,Math.min(2.2,hitP.y));const ids=V[S.v].plane==='T'?ORDER_T:ORDER_L;let b=ids[0];for(const id of ids)if(Math.abs(V[id].y-tgt.y)<Math.abs(V[b].y-tgt.y))b=id;hud.innerHTML=`<b>${V[b].plane==='T'?'Transverse':'Longitudinal'}</b> · near ${V[b].name}`;}}else R.domElement.style.cursor=ray.intersectObject(probe,true).length?'grab':'';});
+ const endDrag=()=>{if(!drag)return;drag=false;ctl.enabled=true;const ids=V[S.v].plane==='T'?ORDER_T:ORDER_L;let best=ids[0];for(const id of ids)if(Math.abs(V[id].y-tgt.y)<Math.abs(V[best].y-tgt.y))best=id;go(best,true);moveTo(best);};
+ R.domElement.addEventListener('pointerup',endDrag);R.domElement.addEventListener('pointercancel',endDrag);
+ function size(){const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+ new ResizeObserver(size).observe(box);size();
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,v3=new THREE.Vector3();
+ function loop(){requestAnimationFrame(loop);
+  const k=reduce?1:.12;cur.y+=(tgt.y-cur.y)*k;cur.rot+=(tgt.rot-cur.rot)*k;
+  probe.position.set(0,cur.y,skinZ(cur.y)+.02);probe.rotation.z=cur.rot;
+  if(tgt.rot<.1){clip.normal.set(0,-1,0);clip.constant=cur.y;}else{clip.normal.set(-1,0,0);clip.constant=0;}
+  if(camGoal){cam.position.lerp(camGoal.p,reduce?1:.07);ctl.target.lerp(camGoal.t,reduce?1:.07);if(cam.position.distanceTo(camGoal.p)<.05)camGoal=null;}
+  ctl.update();R.render(scene,cam);
+  const w=box.clientWidth,h=box.clientHeight,vis=[];
+  for(const t of tags){const off=()=>{t.d.style.display='none';t.ln.style.display=t.dot.style.display='none';};if(!showTags||!ready){off();continue;}const L=tgt.rot>.1;if(secOn&&!L&&t.p.y>cur.y+.25){off();continue;}v3.copy(t.p);if(secOn&&L)v3.x=0;v3.project(cam);if(v3.z>=1){off();continue;}t.ax=(v3.x*.5+.5)*w;t.ay=(-v3.y*.5+.5)*h;vis.push(t);}
+  vis.sort((a,b)=>a.ay-b.ay);let lastY=-1e9;const colX=w-14;
+  for(const t of vis){let y=Math.max(t.ay,lastY+30,18);y=Math.min(y,h-60);lastY=y;t.d.style.display='';t.ln.style.display=t.dot.style.display='';
+   const tw=t.d.offsetWidth;t.d.style.transform=`translate(${colX-tw}px,${y-12}px)`;t.ln.setAttribute('d',`M${t.ax},${t.ay}L${colX-tw-28},${y}H${colX-tw-4}`);t.dot.setAttribute('cx',t.ax);t.dot.setAttribute('cy',t.ay);}
+ }
+ loop();
+ return{moveTo,
+  setLayer:(l,on)=>layers[l]&&layers[l].forEach(m=>m.visible=on),
+  tags:on=>{showTags=on;},
+  section:on=>{secOn=on;applyClip();if(on)aimCam(V[S.v].plane,V[S.v].y);else camGoal={p:HOME.p.clone(),t:HOME.t.clone()};},
+  reset:()=>{if(secOn)aimCam(V[S.v].plane,V[S.v].y);else camGoal={p:HOME.p.clone(),t:HOME.t.clone()};}};
+}
+
+/* ================= WIRING ================= */
+$('layBtn').onclick=e=>{const m=$('layMenu');m.classList.toggle('open');$('layBtn').setAttribute('aria-expanded',m.classList.contains('open'));e.stopPropagation();};
+document.addEventListener('click',e=>{if(!e.target.closest('.dd')){$('layMenu').classList.remove('open');$('layBtn').setAttribute('aria-expanded',false);}});
+document.querySelectorAll('[data-l]').forEach(c=>c.onchange=()=>window.N3&&N3.setLayer(c.dataset.l,c.checked));
+(()=>{let seen=false;try{seen=localStorage.getItem('ctm-lab-help')==='1'}catch(_){}const h=$('help');h.hidden=seen;$('helpOk').onclick=()=>{h.hidden=true;try{localStorage.setItem('ctm-lab-help','1')}catch(_){}};$('help3').onclick=()=>{h.hidden=false;h.scrollIntoView({behavior:'smooth',block:'start'});};})();
+$('lab3').onclick=()=>{const on=$('lab3').getAttribute('aria-pressed')!=='true';$('lab3').setAttribute('aria-pressed',on);window.N3&&N3.tags(on);};
+$('reset3').onclick=()=>window.N3&&N3.reset();
+$('sec3').onclick=()=>{const on=$('sec3').getAttribute('aria-pressed')!=='true';$('sec3').setAttribute('aria-pressed',on);window.N3&&N3.section(on);};
+
+chips();
+window.N3=init3D();
+go(V[location.hash.slice(1)]?location.hash.slice(1):'thyroid');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.v)go(h);});
+document.fonts&&document.fonts.ready.then(drawLabels);
+}
+</script>
+</body></html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cricothyroid Membrane (CTM) Scan Guide</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CTM Guide"><meta name="theme-color" content="#0e3b43">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE friendly clinical learning app, encouraging but exact
+   IDEA a pocket study app: tiles on Home, lessons, a checklist, a quiz, the evidence
+   PICTURE the real scan at each step inside a phone-style card, a progress ring on Home
+   COLOUR deep teal header, white cards on a soft grey ground, CTM green accent, coral for warnings
+   TYPE Plus Jakarta Sans throughout; LAYOUT phone column, bottom tab bar, 560px max on desktop */
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f6,#0b1214);--card:light-dark(#ffffff,#141e21);--ink:light-dark(#122027,#e9f0f1);--mute:light-dark(#62737a,#9aabb0);--line:light-dark(#e2e8ea,#243035);--teal:#0e3b43;--teal2:#14707a;--ctm:#18a46a;--ctmS:light-dark(#e4f6ed,#123425);--coral:light-dark(#d9483b,#ff8b7e);--coralS:light-dark(#fdeceb,#2c1716);--blue:#3f7cb0;--shadow:0 1px 2px rgb(16 32 39/.06),0 6px 18px rgb(16 32 39/.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--shadow:none}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+:focus-visible{outline:2px solid var(--ctm);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.app{max-width:560px;margin:0 auto;min-height:100dvh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.bar{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;display:flex;align-items:center;gap:12px}
+.bar img{width:34px;height:34px;border-radius:10px}
+.bar b{font-size:17px;font-weight:800;display:block;line-height:1.2}
+.bar span{font-size:12.5px;color:#a9d2d6}
+.bar .back{display:none;width:40px;height:40px;border-radius:12px;background:rgb(255 255 255/.12);color:#fff;place-items:center;margin-left:-4px}
+.bar.sub .back{display:grid}.bar.sub img{display:none}
+.view{padding:16px}
+.startbtn{margin-top:14px;display:inline-flex;align-items:center;gap:8px;background:#5fe0a8;color:#0b2f35;font-weight:800;font-size:17px;padding:13px 20px;border-radius:14px;min-height:48px;box-shadow:0 4px 14px rgb(0 0 0/.18)}.startbtn span{font-size:20px}
+.statnote{font-size:12.5px;color:var(--mute);margin:6px 4px 0;line-height:1.4}.stat em{font-style:normal;font-weight:700;color:var(--ink)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:52px;font-size:11px;letter-spacing:-.1px;white-space:nowrap;font-weight:600;color:var(--mute);border-radius:12px}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--teal2)}
+#labwrap{position:fixed;left:0;right:0;top:var(--barH,64px);bottom:calc(64px + env(safe-area-inset-bottom));z-index:10;background:var(--bg)}#labwrap iframe{width:100%;height:100%;border:0;display:block}
+.labbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px 4px;min-height:46px;border-radius:14px;background:var(--ctmS);color:var(--ctm);font-weight:700;font-size:14.5px;width:calc(100% - 32px)}.labbtn svg{width:20px;height:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.sec{font-size:13px;font-weight:700;color:var(--mute);margin:22px 4px 10px;letter-spacing:.01em}
+.fade{animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+<div class="app">
+  <header class="bar" id="bar">
+    <button class="back" id="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <img src="icon-180.png" alt="">
+    <div><b id="barT">Cricothyroid Membrane (CTM) Scan Guide</b><span id="barS">Airway ultrasound, in your pocket</span></div>
+  </header>
+  <main class="view" id="view"></main>
+</div>
+<div id="labwrap" hidden><iframe id="labf" title="Neck Scan Lab: 3D neck and real scans" allow="fullscreen"></iframe></div>
+<nav class="tabs" aria-label="Main"><div class="in" id="tabs"></div></nav>
+
+<style>
+.hero{background:linear-gradient(140deg,#0e3b43,#14707a 70%,#1b8f7f);color:#fff;border:0;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:14px;align-items:center;overflow:hidden;position:relative}
+.hero h1{font-size:24px;font-weight:800}
+.hero p{margin:8px 0 0;color:#cfe9ea;font-size:14.5px}
+.ring{width:96px;height:96px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:800;line-height:1}
+.ring small{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:10.5px;color:#cfe9ea}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat{padding:12px 10px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:800;color:var(--teal2);line-height:1.1}
+.stat span{font-size:11.5px;color:var(--mute);line-height:1.3;display:block;margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:132px;position:relative}
+.tile .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+.tile .ic svg{width:22px;height:22px}
+.tile b{font-size:15.5px;line-height:1.25}
+.tile span{font-size:12.5px;color:var(--mute);line-height:1.35}
+.tile .ok{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--ctm);color:#fff;display:grid;place-items:center}
+.cta{display:flex;align-items:center;gap:14px;padding:16px;margin-top:10px;text-align:left;width:100%}
+.cta .ic{width:46px;height:46px;border-radius:14px;background:var(--teal);display:grid;place-items:center;flex:none}
+.cta b{display:block;font-size:15.5px}.cta span{font-size:13px;color:var(--mute)}
+.by{margin:22px 4px 0;font-size:12.5px;color:var(--mute);text-align:center}
+</style>
+
+<style>
+.lesson{overflow:hidden}
+.screen{position:relative;background:#000;aspect-ratio:4/3.3}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .3s}
+.screen .chip{position:absolute;right:10px;top:10px;font-size:12.5px;font-weight:800;color:#05150d;background:#5fe0a8;padding:4px 10px;border-radius:999px}
+.screen .cap{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:600;color:#e3f0f1;background:rgb(0 0 0/.55);padding:4px 9px;border-radius:8px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 12px 0}
+.tri button{min-height:40px;border-radius:12px;font-weight:700;font-size:13.5px;color:var(--mute);background:var(--bg);border:1px solid var(--line)}
+.tri button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.screen .pane{position:absolute;inset:0;transition:opacity .25s}.screen .pane[hidden]{display:block;opacity:0;pointer-events:none}
+.screen .pane svg{width:100%;height:100%;display:block}
+.screen .anat{object-fit:contain;background:#efe2c9}
+.ckhelp{padding:12px 16px;font-size:14px;line-height:1.5;margin-top:-4px}.ckhelp summary{font-weight:700;color:var(--teal2);cursor:pointer;min-height:32px;display:flex;align-items:center}.ckhelp p{margin:8px 0}.ckhelp ol{margin:8px 0;padding-left:20px}.ckhelp li{margin:4px 0}.ckhelp .tipline{color:var(--mute);font-size:13px}
+.credit{display:none}
+.pc{font-size:13px;line-height:1.45;color:var(--mute);padding-left:18px}.pc li{margin:6px 0}.pc b{color:var(--ink)}
+.prog{display:flex;gap:5px;padding:14px 16px 0}
+.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--ctm)}
+.stepbody{padding:12px 16px 4px}
+.stepbody .k{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:11px;background:var(--ctmS);color:var(--ctm);font-weight:800;margin-bottom:8px}
+.stepbody h2{font-size:21px;font-weight:800}
+.stepbody p{margin:8px 0 0;color:var(--mute);font-size:15.5px}
+.stepbody em{font-style:normal;font-weight:700;color:var(--ink)}
+.nav2{display:flex;gap:8px;padding:16px}
+.btn{flex:1;min-height:50px;border-radius:15px;font-weight:700;font-size:15.5px;background:var(--bg);border:1px solid var(--line)}
+.btn.pri{background:var(--teal2);color:#fff;border-color:transparent}
+.btn.ok{background:var(--ctm);color:#fff;border-color:transparent}
+.tip{margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--ctmS);font-size:14.5px}
+.list{display:grid;gap:10px}
+.row{display:flex;gap:14px;align-items:center;padding:14px;text-align:left;width:100%}
+.row .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.row b{display:block;font-size:15.5px}.row span{font-size:13px;color:var(--mute)}
+.row .chev{margin-left:auto;color:var(--mute)}
+</style>
+
+<style>
+.ck{display:grid;gap:8px}
+.ckrow{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;padding:14px;cursor:pointer}
+.ckrow input{width:26px;height:26px;margin:1px 0 0;accent-color:var(--ctm)}
+.ckrow b{display:block;font-size:15.5px}.ckrow span{font-size:13.5px;color:var(--mute)}
+.ckrow.warn{border-color:var(--coral)}.ckrow.warn b{color:var(--coral)}
+.bar2{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 6px}
+.bar2 i{display:block;height:100%;background:var(--ctm);transition:width .3s}
+.ckhead{padding:16px;margin-bottom:10px}
+.ckhead b{font-size:17px}.ckhead span{font-size:13px;color:var(--mute)}
+</style>
+
+<style>
+.q{padding:18px}
+.q .qn{font-size:12.5px;font-weight:700;color:var(--mute)}
+.q h2{font-size:19px;font-weight:800;margin:6px 0 12px}
+.q img{width:100%;border-radius:14px;display:block;margin-bottom:12px;background:#000}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;font-weight:600;font-size:15px;background:var(--card);min-height:50px}
+.opt.right{border-color:var(--ctm);background:var(--ctmS)}
+.opt.wrong{border-color:var(--coral);background:var(--coralS)}
+.expl{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg);font-size:14.5px}
+.score{padding:24px;text-align:center}
+.score b{font-size:46px;font-weight:800;color:var(--teal2);display:block}
+</style>
+
+<style>
+.ev{padding:16px;display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;align-items:start}
+.ev .big{font-size:20px;font-weight:800;color:var(--teal2);line-height:1.1}
+.ev b{display:block;font-size:15px;line-height:1.35}.ev span{font-size:13px;color:var(--mute)}
+.alg{padding:16px}
+.pl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px}
+.pl .r{display:flex;flex-direction:column;align-items:center}
+.pl .d{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--bg);border:2px solid var(--line);flex:none}
+.pl .l{flex:1;width:2px;background:var(--line);min-height:10px}
+.pl .t{padding:6px 0 16px}
+.pl b{display:block;font-size:15px}.pl span{font-size:13.5px;color:var(--mute)}
+.pl.z .d{background:var(--ctm);border-color:var(--ctm);color:#fff}
+.pl.dd .d{background:var(--coral);border-color:var(--coral);color:#fff}
+.pl.dd b{color:var(--coral)}
+.refs{font-size:12.5px;color:var(--mute);padding:16px 16px 16px 34px;margin:0}
+.refs li{margin-bottom:7px}
+</style>
+
+<script src="probe.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),V=$('#view');
+const IC={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ learn:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',
+ check:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/>',
+ ev:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',
+ probe:'<rect x="6" y="3" width="12" height="6" rx="2"/><path d="M9 9v5c0 2 1.3 3 3 3s3-1 3-3V9M12 17v4"/>',
+ rot:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',
+ cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+ alg:'<path d="M6 3v6M6 15v6M18 9v6"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/>',
+ tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
+const svg=(n,c='currentColor',w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+
+/* ---------- content ---------- */
+const LESSONS={
+ taca:{t:'TACA method',s:'Transverse · 4 steps',c:'#14707a',ic:'probe',steps:[
+  {k:'T',t:'Find the thyroid cartilage',d:'Feel down the middle of the neck from the chin to the first hard bump: the <em>Adam’s apple</em> (laryngeal prominence). Place the linear probe <em>transverse</em> (sideways across the neck, like a necklace bar) on top of it, with the <em>probe indicator</em> (the notch or ridge on one side of the probe) <em>pointing to the patient’s right</em>. On screen, look for a <em>hyperechoic (bright) inverted V</em>: a triangle pointing toward the skin. You are above the membrane; next you will slide down.',img:'thyroid',ref:{us:'img/ref-thyroid-us.jpg',anat:'img/ref-thyroid-anat.jpg',credit:{probe:'3D model: BodyParts3D (CC BY-SA 2.1 JP), from the Scan Lab.',us:'Image: ASRA. SM strap muscles · FC false cords · ★ thyroid cartilage. Used pending permission.',anat:'Glottis seen from above. Art by Jörg Pekarsky in Tracicaru et al., Int J Mol Sci 2024, Fig. 1b (CC BY 4.0). doi:10.3390/ijms252211916'}},chip:'Hyperechoic inverted V',cap:'Transverse · thyroid cartilage'},
+  {k:'A',t:'Airline',d:'Slide <em>caudally</em> (down the neck, toward the chest), staying midline. The V disappears and a <em>bright hyperechoic line</em> appears: the air–mucosa interface under the CTM.',ref:{us:'img/ref-airline-us.jpg',anat:'img/ref-airline-anat.jpg',bg:'#f8ece0',credit:{us:'Arrow: the bright air–mucosa interface just deep to the CTM, not the membrane itself. Lin et al., Diagnostics 2023;13(9):1541.',anat:'Illustration by Geneva Miller. Gold band = cricothyroid membrane, just in front of the bright air line on the scan. Illustration, not a scan or an exact overlay.'}},img:'ctm-t',chip:'Bright airline',cap:'Transverse · cricothyroid membrane'},
+  {k:'C',t:'Cricoid cartilage',d:'Keep sliding <em>caudally</em> (down the neck, toward the chest), staying in the midline. The cricoid cartilage appears as a <em>thick, hypoechoic (dark), C-shaped arch</em>, like a C lying on its back, with the bright air line just underneath it. Seeing it means you have gone just past the membrane.',ref:{us:'img/ref-cricoid-us.jpg',anat:'img/ref-cricoid-anat.jpg',bg:'#f8ece0',credit:{anat:'Illustration by Geneva Miller. The grey ring is the cricoid cartilage; the gold band marks the cricothyroid membrane just above it. Illustration, not a scan or an exact overlay.',us:'Image: ASRA, Fig. 8. SM strap muscles · ★ cricoid cartilage (dark arch) · A-M air–mucosa interface. Used pending permission.'}},img:'cricoid-t',chip:'Dark C-shaped arch',cap:'Transverse · cricoid'},
+  {k:'A',t:'Airline again: find the CTM and mark it',d:'Slide back <em>cephalad</em> (up the neck, toward the chin) until the bright air line returns. <em>This is the cricothyroid membrane</em>: the gap between the thyroid cartilage above and the cricoid below. Centre the bright line on the screen, then use the <em>midline mark on the probe</em> to mark the skin with a short <em>vertical line</em> down the middle of the neck. That mark is the centre of the CTM.',ref:{probe:'img/ref-mark-probe.jpg',us:'img/ref-airline2-us.jpg',anat:'img/ref-airline-anat.jpg',bg:'#f8ece0',credit:{probe:'Marks on the skin at both ends of the probe, in line with the CTM. Adapted from Mallin et al., Am J Emerg Med 2014;32(1):61–63 (cropped, one mark removed). Used pending permission.',us:'Image: ASRA, Fig. 7. SM strap muscles · CTM cricothyroid membrane · A-M air–mucosal interface. Used pending permission.',anat:'Illustration by Geneva Miller. Gold band = cricothyroid membrane, just in front of the bright air line on the scan. Illustration, not a scan or an exact overlay.'}},img:'ctm-t',chip:'Centre & mark',cap:'Transverse · CTM centred'}],
+  tip:'<b>Quick tip:</b> the cricoid is the only complete ring. If you see the C, the membrane is just one small slide above it.'},
+ sop:{t:'String of pearls',s:'Longitudinal · 6 steps',c:'#3f7cb0',ic:'rot',steps:[
+  {k:'1',t:'Start above the sternal notch',d:'Transverse view of the trachea. Keep one end of the probe on the <em>tracheal midline</em>.',ref:{us:'img/ref-sop1-us.jpg',anat:'img/ref-sop1-anat.jpg',bg:'#f7e8d8',credit:{anat:'Illustration by Geneva Miller. Left: cross-section at the tracheal rings, with the C-shaped tracheal cartilage and the thyroid gland in front. Right: the stacked rings that become the “pearls” on the longitudinal view. Illustration, not a scan or an exact overlay.',us:'Image: ASRA, Fig. 9. Transverse view of a tracheal ring above the sternal notch: dark ring lined by the bright air–mucosal interface; E = oesophagus. Used pending permission.'}},img:'ring-t',chip:'Trachea',cap:'Transverse · trachea'},
+  {k:'2',t:'Rotate to longitudinal',d:'Keep that end still on the midline and <em>turn the probe 90°</em>, like the hand of a clock, so it ends up in the <em>sagittal</em> plane (lengthwise, running up and down the neck along the midline), probe indicator toward the head.',ref:{us:'img/ref-sop-us.jpg',credit:{us:'Image: ASRA, Fig. 10. Midsagittal scan, head to the left: thyroid cartilage, CTM, cricoid and a tracheal ring above the bright air–mucosal interface. Used pending permission.'}},img:'pearls',chip:'Rotate 90°',cap:'Longitudinal · midline'},
+  {k:'3',t:'Identify the pearls',d:'Tracheal rings are <em>dark round pearls</em> sitting on the bright air line, the string.',ref:{us:'img/ref-sop3-us.jpg',credit:{us:'Image: ASRA, Fig. 10. Midsagittal scan, head to the left: thyroid cartilage, CTM, cricoid and a tracheal ring above the bright air–mucosal interface. Yellow highlight of the tracheal rings added. Used pending permission.'}},img:'pearls',chip:'Pearls',cap:'Longitudinal · tracheal rings'},
+  {k:'4',t:'Find the mother pearl',d:'Slide <em>cephalad</em>. The cricoid is the largest, longest pearl: the <em>mother pearl</em>.',ref:{us:'img/ref-sop4-us.jpg',credit:{us:'Longitudinal scan, head to the left: cricoid (red, the mother pearl), tracheal rings T1–T3 (green, the pearls) and the air–mucosal interface (blue). Scan: Dr. Hauglum, University of Miami nurse anesthesia teaching materials (2018). Used pending permission.'}},img:'ctm-l',chip:'Mother pearl',cap:'Longitudinal · cricoid'},
+  {k:'5',t:'Confirm the borders',d:'Slide a little further <em>cephalad</em> (up toward the chin). The <em>thyroid cartilage</em> appears as a <em>long, flat, hypoechoic (dark) band</em> at the head end of the screen (left side), lying on the bright air line. Where it ends, the CTM begins: a short stretch of membrane over the bright air line, between the <em>thyroid cartilage above</em> and the <em>cricoid (mother pearl) below</em>.',ref:{anat:'img/anat-sop5.jpg',bg:'#1f2c3a',us:'img/ref-sop-col.jpg',credit:{us:'Image: ASRA, Fig. 10 (coloured version). Head to the left: thyroid and cricoid in yellow, CTM in red between them, tracheal rings to the right. Used pending permission.'}},img:'ctm-l',chip:'CTM',cap:'Longitudinal · CTM'},
+  {k:'6',t:'Needle-shadow mark',d:'Slide a needle under the probe, tip off the skin, until its <em>shadow</em> falls mid-membrane. Mark the skin.',ref:{probe:'img/ref-sop6-probe.jpg',anat:'img/anat-sop5.jpg',bg:'#1f2c3a',us:'img/ref-sop-col.jpg',credit:{probe:'Probe longitudinal in the midline, with a line drawn across the neck at the centre of the CTM. Mallin et al., Am J Emerg Med 2014;32(1):61–63 (cropped). Used pending permission.',us:'Image: ASRA, Fig. 10 (coloured version). Head to the left: thyroid and cricoid in yellow, CTM in red between them, tracheal rings to the right. Used pending permission.'}},img:'ctm-l',chip:'Mark',cap:'Longitudinal · mark'}],
+  tip:'<b>Why learn both?</b> In a randomized crossover study of anesthesiology trainees, both had high success; transverse was modestly faster in obese volunteers (Carlos et al., 2025). TACA finds it fast, string of pearls confirms the borders.'}
+};
+const CKHELP={4:`<details class="card ckhelp"><summary>New to colour Doppler? How to do it</summary>
+<p><b>What it is:</b> colour Doppler paints <em>moving blood</em> in colour on top of the grey picture. Red and blue only mean blood flowing toward or away from the probe, not artery or vein.</p>
+<p><b>Why:</b> a vein or small artery can cross right over the membrane. If you cut there in an emergency, it bleeds. Finding it now lets the team plan around it.</p>
+<ol><li>Keep the probe on your mark, <em>transverse</em> (across the neck).</li>
+<li>Press the <em>Color</em> button on the machine (often labelled <em>C</em> or <em>CF</em>). A box appears on the screen.</li>
+<li>Move the box so it covers the skin down to the bright air line.</li>
+<li>Use <em>very light pressure</em>. Pressing hard squashes veins flat and hides them.</li>
+<li>Hold still for 2–3 seconds, then slide slightly up, down and side to side over the mark.</li></ol>
+<p><b>No colour over the mark:</b> document “no vessels seen”. <b>Colour over the mark:</b> tell the team and note where the vessel runs.</p>
+<p class="tipline">Colour speckles everywhere? You are moving, or the colour gain is too high: hold still or turn the colour gain down.</p></details>`};
+const CHECKS=[
+ ['Linear probe, neck extended, skin marker (pen) ready','Pillow under the shoulders; gel and depth set.'],
+ ['Confirm the borders','Thyroid cartilage above, cricoid below, ideally in the longitudinal view.'],
+ ['Enough gel at the probe edges','Reduces artefact at the margins.'],
+ ['Mark at the midline','Mark the membrane on the skin at the confirmed midline point.'],
+ ['Screen with colour Doppler','Check the marked path for aberrant vessels. The step most often skipped.',1],
+ ['Document and brief','Record that ultrasound identification was done; share it in the airway plan and team briefing.']];
+const QUIZ=[
+ {q:'What does this transverse view show?',img:'thyroid',o:['Thyroid cartilage','Cricoid cartilage','Tracheal ring','Thyroid gland'],a:0,e:'The inverted V of the thyroid laminae is the T of TACA. You are above the membrane: slide caudally.'},
+ {q:'Sliding caudally, the V disappears and you see this. What is it?',img:'ctm-t',o:['Cricoid cartilage','The airline over the CTM','Vocal cords','Oesophagus'],a:1,e:'A bright hyperechoic air–mucosa line with no cartilage arch over it marks the cricothyroid membrane.'},
+ {q:'Which cartilage is the only complete ring in the airway?',o:['Thyroid','Cricoid','First tracheal ring','Epiglottis'],a:1,e:'The cricoid is a complete signet-ring shape. On ultrasound it is the thick dark “black lying C”.'},
+ {q:'In the string-of-pearls view, what are the “pearls”?',img:'pearls',o:['Thyroid follicles','Tracheal rings','Lymph nodes','Reverberation artefacts'],a:1,e:'The tracheal rings appear as dark round pearls sitting on the bright air–mucosa line, the string.'},
+ {q:'Where is the CTM in relation to the “mother pearl”?',o:['Just caudal to it','Just cephalad to it','Lateral to it','Deep to it'],a:1,e:'The mother pearl is the cricoid. The membrane lies just cephalad, between it and the thyroid cartilage.'},
+ {q:'What should you check before any planned puncture at the mark?',o:['Neck circumference','Colour Doppler for vessels','Mallampati score','Thyromental distance'],a:1,e:'Screen the marked path with colour Doppler for aberrant vessels.'},
+ {q:'In the DAS algorithm, the marked CTM is used in which plan?',o:['Plan A','Plan B','Plan C','Plan D'],a:3,e:'Plan D is emergency front-of-neck airway, used when you cannot intubate and cannot oxygenate.'},
+ {q:'Compared with palpation, how accurate was ultrasound at finding the CTM in obese women in labour?',o:['About the same','39% vs 71% with ultrasound','71% vs 39% with ultrasound','Both above 95%'],a:1,e:'Palpation was accurate in 39% vs 71% with ultrasound (You-Ten et al., 2015).'}];
+
+/* ---------- state ---------- */
+let P={done:{},ck:[],best:null};
+try{P=Object.assign(P,JSON.parse(localStorage.getItem('ctm-guide')||'{}'));}catch(_){}
+const save=()=>{try{localStorage.setItem('ctm-guide',JSON.stringify(P));}catch(_){}};
+
+/* ---------- shell ---------- */
+const TABS=[['home','Home','home'],['learn','Learn','learn'],['checklist','Checklist','check'],['lab','Scan Lab','cube'],['quiz','Quiz','quiz'],['evidence','Evidence','ev']];
+$('#tabs').innerHTML=TABS.map(([id,l,i])=>`<button data-go="${id}">${svg(i)}<span>${l}</span></button>`).join('');
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();location.hash=g.dataset.go;}});
+$('#back').onclick=()=>{location.hash='learn';};
+function head(t,s,sub){$('#barT').textContent=t;$('#barS').textContent=s;$('#bar').classList.toggle('sub',!!sub);}
+function route(){
+ const h=(location.hash.slice(1)||'home');
+ if(h==='lab'||h.startsWith('lab-')){openLab(h.slice(4));return;}
+ $('#labwrap').hidden=true;V.hidden=false;
+ const r=h.split('-')[0],tab=LESSONS[h]?'learn':r;
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===tab?'page':'false'));
+ V.className='view fade';void V.offsetWidth;
+ (LESSONS[h]?()=>lesson(h):({home,learn,checklist,quiz,evidence})[r]||home)();
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+const LABV=['thyroid','ctm-t','cricoid-t','ring-t','ctm-l','pearls'];
+function openLab(v){
+ head('Scan Lab','3D neck · real scans · anatomy');
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go==='lab'?'page':'false'));
+ document.documentElement.style.setProperty('--barH',$('#bar').offsetHeight+'px');
+ V.hidden=true;const w=$('#labwrap'),f=$('#labf');w.hidden=false;
+ const view=LABV.includes(v)?v:null;
+ if(!f.src)f.src='lab.html?embed=1#'+(view||'thyroid');
+ else if(view){try{f.contentWindow.location.hash=view;}catch(_){f.src='lab.html?embed=1#'+view;}}
+}
+addEventListener('resize',()=>document.documentElement.style.setProperty('--barH',$('#bar').offsetHeight+'px'));
+
+/* ---------- screens ---------- */
+function home(){
+ head('Cricothyroid Membrane (CTM) Scan Guide','Airway ultrasound, in your pocket');
+ const n=Object.keys(LESSONS).filter(k=>P.done[k]).length+(P.best!=null?1:0)+(P.ck.length===CHECKS.length?1:0),tot=4,pct=Math.round(n/tot*100),C=2*Math.PI*40,NX=P.done.taca?(P.done.sop?['checklist','Open the marking checklist']:['sop','Next: String of pearls']):['taca','Start with TACA'];
+ const tile=(go,t,s,ic,c,ok)=>`<button class="card tile" data-go="${go}">${ok?`<span class="ok">${svg('tick','#fff',3)}</span>`:''}<span class="ic" style="background:${c}1f;color:${c}">${svg(ic,c)}</span><b>${t}</b><span>${s}</span></button>`;
+ V.innerHTML=`
+ <div class="card hero"><div><h1>Find the cricothyroid membrane (CTM) before you need it.</h1><p>Learn the two ultrasound techniques, mark the membrane, and know where it fits in the airway plan.</p>
+  <button class="startbtn" data-go="${NX[0]}">${NX[1]} <span aria-hidden="true">→</span></button></div>
+  <div class="ring" aria-label="Your progress: ${pct}%"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="rgb(255 255 255/.2)" stroke-width="9"/><circle cx="48" cy="48" r="40" fill="none" stroke="#5fe0a8" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}"/></svg><b>${pct}%</b><small>your progress</small></div></div>
+ <div class="sec">WHY SCAN FIRST</div>
+ <div class="stats"><div class="card stat"><b>39%</b><span>CTM found by <em>feeling</em> the neck</span></div><div class="card stat"><b>71%</b><span>CTM found <em>with ultrasound</em></span></div><div class="card stat"><b>Plan D</b><span>when the mark is used: emergency front-of-neck airway</span></div></div>
+ <p class="statnote">Accuracy in obese women in labour (You-Ten et al., 2015). Progress counts the 2 lessons, the checklist and the quiz.</p>
+ <div class="sec">LEARN</div>
+ <div class="tiles">
+  ${tile('taca','TACA method','Transverse · 4 steps','probe','#14707a',P.done.taca)}
+  ${tile('sop','String of pearls','Longitudinal · 6 steps','rot','#3f7cb0',P.done.sop)}
+  ${tile('checklist','Marking checklist','Before induction','check','#18a46a',P.ck.length===CHECKS.length)}
+  ${tile('quiz','Test yourself',P.best!=null?`Best ${P.best}/${QUIZ.length}`:`${QUIZ.length} questions`,'quiz','#c26a12',P.best!=null)}
+ </div>
+ <button class="card cta" data-go="evidence"><span class="ic">${svg('alg','#5fe0a8')}</span><span><b>Where it fits: Plans A to D</b><span>The DAS 2025 airway algorithm and the evidence</span></span></button>
+ <button class="card cta" data-go="lab"><span class="ic" style="background:#14707a">${svg('cube','#fff')}</span><span><b>Practise in Scan Lab</b><span>Move a probe on a real 3D neck and compare each scan with its anatomy</span></span></button>
+ <p class="by">Geneva Miller, SRNA-3 · DNP Nurse Anesthesia Program<br>University of Miami School of Nursing and Health Studies</p>`;
+}
+function learn(){
+ head('Learn','Two techniques, one target');
+ const row=(go,L)=>`<button class="card row" data-go="${go}"><span class="ic" style="background:${L.c}1f;color:${L.c}">${svg(L.ic,L.c)}</span><span><b>${L.t}${P.done[go]?' ✓':''}</b><span>${L.s}</span></span><span class="chev">${svg('chev')}</span></button>`;
+ V.innerHTML=`<div class="sec" style="margin-top:4px">BEFORE YOU SCAN</div>
+ <div class="card" style="padding:14px 16px;font-size:14.5px"><b>High-frequency linear probe</b> · <b>extend the neck</b> (pillow under the shoulders) · <b>skin marker (pen) ready</b> to mark the moment the membrane is confirmed.</div>
+ <div class="sec">TECHNIQUES</div><div class="list">${row('taca',LESSONS.taca)}${row('sop',LESSONS.sop)}
+ <button class="card row" data-go="checklist"><span class="ic" style="background:#18a46a1f;color:#18a46a">${svg('check','#18a46a')}</span><span><b>Mark, check, document</b><span>6-point checklist</span></span><span class="chev">${svg('chev')}</span></button>
+ <button class="card row" data-go="lab"><span class="ic" style="background:#0e3b431f;color:#14707a">${svg('cube','#14707a')}</span><span><b>Scan Lab</b><span>3D neck, real scans and anatomy</span></span><span class="chev">${svg('chev')}</span></button></div>`;
+}
+function lesson(id){
+ const L=LESSONS[id];let i=0;head(L.t,L.s,true);
+ V.innerHTML=`<div class="card lesson"><div class="screen" id="scr"><div class="pane" data-p="probe"></div><div class="pane" data-p="us"><img alt="" class="usimg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span class="chip"></span><span class="cap"></span></div><div class="pane" data-p="anat"><img alt="" class="anat" style="position:absolute;inset:0;width:100%;height:100%"></div></div>
+ <span class="credit"></span><div class="tri" role="group" aria-label="Panel"><button data-p="probe">Probe position</button><button data-p="us">Ultrasound</button><button data-p="anat">Anatomy</button></div><div class="prog">${L.steps.map(()=>'<i></i>').join('')}</div><div class="stepbody"></div><button class="labbtn" id="tolab">${svg('cube','currentColor')}See this step in Scan Lab</button><div class="nav2"><button class="btn" id="pv">Back</button><button class="btn pri" id="nx">Next</button></div></div><div class="tip">${L.tip}</div>`;
+ const img=V.querySelector('.usimg'),aimg=V.querySelector('.anat'),probeP=V.querySelector('[data-p=probe].pane');
+ let pane=window.__pane||'us';
+ const setPane=p=>{pane=window.__pane=p;V.querySelectorAll('.screen .pane').forEach(e=>e.hidden=e.dataset.p!==p);V.querySelectorAll('.tri button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));const cr=V.querySelector('.credit');if(cr)cr.textContent=(window.__cred||{})[p]||'';};
+ V.querySelectorAll('.tri button').forEach(b=>b.onclick=()=>setPane(b.dataset.p));
+ {let x0=null;const sc=V.querySelector('#scr'),order=['probe','us','anat'];sc.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});sc.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<40)return;const i=order.indexOf(pane)+(dx<0?1:-1);if(i>=0&&i<3)setPane(order[i]);});}
+ const show=n=>{i=Math.max(0,Math.min(L.steps.length-1,n));const s=L.steps[i];img.style.opacity=.15;setTimeout(()=>{img.src=`img/${s.img}.jpg`;img.alt='Ultrasound: '+s.cap;img.style.opacity=1;},110);
+  const R=s.ref||{},C=R.credit||{};aimg.src=R.anat||`img/anat-${s.img}.jpg`;aimg.alt='Anatomy at this level: '+s.cap;aimg.style.objectFit=R.anat?'contain':'';aimg.style.background=R.anat?(R.bg||'#fff'):'';
+  if(R.us){clearTimeout(img.__t);img.__t=setTimeout(()=>{img.src=R.us;},120);}img.style.objectFit=R.us?'contain':'cover';
+  probeP.innerHTML=`<img src="${R.probe||'img/probe3d-'+s.img+'.jpg'}" alt="Probe position: ${s.cap}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f2f4f5">`;
+  window.__cred=C;const cr=V.querySelector('.credit');if(cr)cr.textContent=C[pane]||'';
+  V.querySelector('.chip').textContent=s.chip;V.querySelector('.cap').textContent=s.cap;
+  V.querySelectorAll('.prog i').forEach((e,n)=>e.classList.toggle('on',n<=i));
+  V.querySelector('.stepbody').innerHTML=`<span class="k">${s.k}</span><h2>${s.t}</h2><p>${s.d}</p>`;
+  $('#tolab').onclick=()=>{location.hash='lab-'+s.img;};
+  const last=i===L.steps.length-1,nx=$('#nx');nx.textContent=last?(P.done[id]?'Done ✓':'Mark lesson complete'):'Next';nx.className='btn '+(last?'ok':'pri');$('#pv').style.visibility=i?'visible':'hidden';};
+ $('#nx').onclick=()=>{if(i===L.steps.length-1){P.done[id]=1;save();location.hash='learn';}else show(i+1);};
+ $('#pv').onclick=()=>show(i-1);setPane(pane);show(0);
+}
+function checklist(){
+ head('Checklist','Before induction');
+ V.innerHTML=`<div class="card ckhead"><b>Pre-induction CTM check</b><div class="bar2"><i id="pb"></i></div><span id="pt"></span></div>
+ <div class="ck">${CHECKS.map(([b,s,w],n)=>`<label class="card ckrow${w?' warn':''}"><input type="checkbox" data-n="${n}" ${P.ck.includes(n)?'checked':''}><span><b>${b}</b><span>${s}</span></span></label>${CKHELP[n]||''}`).join('')}</div>
+ <div class="nav2" style="padding:14px 0"><button class="btn" id="rs">Reset for next patient</button></div>`;
+ const upd=()=>{const n=P.ck.length;$('#pb').style.width=n/CHECKS.length*100+'%';$('#pt').textContent=n===CHECKS.length?'All done. Ready for induction.':`${n} of ${CHECKS.length} done`;};
+ V.querySelectorAll('input').forEach(c=>c.onchange=()=>{const n=+c.dataset.n;P.ck=c.checked?[...new Set([...P.ck,n])]:P.ck.filter(x=>x!==n);save();upd();});
+ $('#rs').onclick=()=>{P.ck=[];save();checklist();};upd();
+}
+function quiz(){
+ head('Quiz',`${QUIZ.length} questions`);let i=0,score=0;
+ const q=()=>{const Q=QUIZ[i];V.innerHTML=`<div class="card q"><div class="qn">Question ${i+1} of ${QUIZ.length}</div><h2>${Q.q}</h2>${Q.img?`<img src="img/${Q.img}.jpg" alt="Ultrasound image for this question">`:''}<div class="opts">${Q.o.map((o,n)=>`<button class="opt" data-n="${n}">${o}</button>`).join('')}</div><div id="ex"></div></div>`;
+  V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(V.querySelector('.opt.right'))return;const n=+b.dataset.n;if(n===Q.a)score++;
+   V.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.n===Q.a)x.classList.add('right');else if(x===b)x.classList.add('wrong');});
+   $('#ex').innerHTML=`<div class="expl"><b>${n===Q.a?'Correct.':'Not quite.'}</b> ${Q.e}</div><div class="nav2" style="padding:12px 0 0"><button class="btn pri" id="qn">${i<QUIZ.length-1?'Next question':'See score'}</button></div>`;
+   $('#qn').onclick=()=>{i++;i<QUIZ.length?q():end();};});};
+ const end=()=>{P.best=Math.max(P.best??0,score);save();V.innerHTML=`<div class="card score"><span style="color:var(--mute);font-weight:600">Your score</span><b>${score}/${QUIZ.length}</b><p style="color:var(--mute)">${score===QUIZ.length?'Perfect. You are ready to scan.':score>=6?'Strong work. Review the steps you missed.':'Run through the lessons, then try again.'}</p><div class="nav2" style="padding:6px 0 0"><button class="btn" data-go="learn">Review lessons</button><button class="btn pri" id="ag">Try again</button></div></div>`;$('#ag').onclick=quiz;};
+ q();
+}
+function picCredits(){const out=[],seen=new Set(),nm={probe:'Probe position',us:'Ultrasound',anat:'Anatomy'};
+ for(const[k,L]of Object.entries(LESSONS))L.steps.forEach((st,i)=>{const C=(st.ref||{}).credit||{};for(const p of['probe','us','anat'])if(C[p]){const key=C[p];const lbl=`${L.t}, step ${i+1} · ${nm[p]}`;if(seen.has(key)){const o=out.find(x=>x.c===key);o.w.push(lbl);}else{seen.add(key);out.push({c:key,w:[lbl]});}}});
+ return out.map(o=>`<li><b>${o.w.join('; ')}:</b> ${o.c}</li>`).join('')+'<li><b>Probe position pictures (3D) and Scan Lab:</b> 3D anatomy from BodyParts3D, CC BY-SA 2.1 Japan; scans from S. Hauglum, AANA 2019.</li>';}
+function evidence(){
+ head('Evidence','Why it matters, where it fits');
+ V.innerHTML=`<div class="sec" style="margin-top:4px">WHY IT MATTERS</div><div class="list">
+  <div class="card ev"><span class="big">39% → 71%</span><span><b>Ultrasound beats palpation</b><span>In obese women in labour, palpation located the CTM accurately in 39% vs 71% with ultrasound (You-Ten et al., 2015).</span></span></div>
+  <div class="card ev"><span class="big">74% → 25%</span><span><b>Fewer airway injuries</b><span>In cadavers with poorly defined neck anatomy, ultrasound guidance cut cricothyrotomy-related injury (Siddiqui et al., 2015).</span></span></div>
+  <div class="card ev"><span class="big">2×</span><span><b>Learnable quickly</b><span>After short structured training, ultrasound-naïve anaesthetists identified the CTM in difficult patients about twice as often as by palpation (Kristensen et al., 2016).</span></span></div></div>
+ <div class="sec">WHERE IT FITS · DAS 2025</div>
+ <div class="card alg">
+  <div class="pl z"><div class="r"><div class="d">0</div><div class="l"></div></div><div class="t"><b>Before induction: scan and mark</b><span>Plan and brief. Identify and mark the CTM while there is time.</span></div></div>
+  <div class="pl"><div class="r"><div class="d">A</div><div class="l"></div></div><div class="t"><b>Plan A · Tracheal intubation</b><span>Optimise position and oxygenation; limit attempts.</span></div></div>
+  <div class="pl"><div class="r"><div class="d">B</div><div class="l"></div></div><div class="t"><b>Plan B · Supraglottic airway</b><span>Restore oxygenation, then stop and think.</span></div></div>
+  <div class="pl"><div class="r"><div class="d">C</div><div class="l"></div></div><div class="t"><b>Plan C · Facemask ventilation</b><span>If oxygenation is possible, consider waking the patient.</span></div></div>
+  <div class="pl dd"><div class="r"><div class="d">D</div></div><div class="t"><b>Plan D · Emergency front-of-neck airway</b><span>Can't intubate, can't oxygenate: declare it and perform eFONA through the marked membrane.</span></div></div>
+  <p style="font-size:12.5px;color:var(--mute);margin:4px 0 0">Simplified from the DAS 2025 guidelines; see also the ASA 2022 difficult airway guideline. Always follow your institution's algorithm.</p>
+  <a class="btn" style="display:block;text-align:center;margin-top:10px;text-decoration:none" href="https://das.uk.com/guidelines/das_intubation_guidelines" target="_blank" rel="noopener">Open the official DAS 2025 algorithms ↗</a></div>
+ <div class="sec">REFERENCES</div>
+ <div class="card"><ol class="refs">
+  <li>Ahmad I, El-Boghdadly K, Iliff H, et al. Difficult Airway Society 2025 guidelines for management of unanticipated difficult tracheal intubation in adults. <i>Br J Anaesth.</i> 2026;136(1):283–307.</li>
+  <li>Apfelbaum JL, Hagberg CA, Connis RT, et al. 2022 American Society of Anesthesiologists practice guidelines for management of the difficult airway. <i>Anesthesiology.</i> 2022;136(1):31–81.</li>
+  <li>Kristensen MS, Teoh WH, Rudolph SS. Ultrasonographic identification of the cricothyroid membrane: best evidence, techniques, and clinical impact. <i>Br J Anaesth.</i> 2016;117(Suppl 1):i39–i48.</li>
+  <li>Siddiqui N, Arzola C, Friedman Z, Guerina L, You-Ten KE. Ultrasound improves cricothyrotomy success in cadavers with poorly defined neck anatomy. <i>Anesthesiology.</i> 2015;123(5):1033–1041.</li>
+  <li>You-Ten KE, Desai D, Postonogova T, Siddiqui N. Accuracy of conventional digital palpation and ultrasound of the cricothyroid membrane in obese women in labour. <i>Anaesthesia.</i> 2015;70(11):1230–1234.</li>
+  <li>Lohse et al. (2025) and Carlos et al. (2025), as cited in the project paper.</li></ol></div>
+ <div class="sec">PICTURE CREDITS</div>
+ <div class="card" style="padding:14px 16px"><ol class="pc">${picCredits()}</ol></div>
+ <p class="by">DNP scholarly project · Geneva Miller, SRNA-3 · DNP Nurse Anesthesia Program · University of Miami School of Nursing and Health Studies.<br>Ultrasound images: University of Miami SONHS scans (S. Hauglum, AANA 2019), used with attribution for education. 3D anatomy: BodyParts3D, CC BY-SA 2.1 Japan. This app supports, and never replaces, clinical judgement and institutional protocols.</p>`;
+}
+route();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
