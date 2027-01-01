@@ -1,5 +1,5 @@
 // Keeps the app working offline after the first visit, and lets it install to a home screen.
-const CACHE='ctm-guide-v2';
+const CACHE='ctm-guide-v3';
 const FILES=[
 "./",
 "./icon-180.png",

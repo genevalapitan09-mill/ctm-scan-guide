@@ -289,7 +289,7 @@ function learn(){
 }
 function lesson(id){
  const L=LESSONS[id];let i=0;head(L.t,L.s,true);
- V.innerHTML=`<div class="card lesson"><div class="screen" id="scr"><div class="pane" data-p="probe"></div><span class="chip pchip" hidden></span><div class="pane" data-p="us"><img alt="" class="usimg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span class="chip"></span><span class="cap"></span></div><div class="pane" data-p="anat"><img alt="" class="anat" style="position:absolute;inset:0;width:100%;height:100%"></div></div>
+ V.innerHTML=`<div class="card lesson"><div class="screen" id="scr"><div class="pane" data-p="probe"></div><span class="chip pchip" hidden></span><div class="pane" data-p="us"><img alt="" class="usimg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span class="chip"></span></div><div class="pane" data-p="anat"><img alt="" class="anat" style="position:absolute;inset:0;width:100%;height:100%"></div></div>
  <span class="credit"></span><div class="tri" role="group" aria-label="Panel"><button data-p="probe">Probe position</button><button data-p="us">Ultrasound</button><button data-p="anat">Anatomy</button></div><div class="prog">${L.steps.map(()=>'<i></i>').join('')}</div><div class="stepbody"></div><div class="nav2"><button class="btn" id="pv">Back</button><button class="btn pri" id="nx">Next</button></div></div><div class="tip">${L.tip}</div>`;
  const img=V.querySelector('.usimg'),aimg=V.querySelector('.anat'),probeP=V.querySelector('[data-p=probe].pane');
  let pane='probe';const ORD=['probe','us','anat'],PN={probe:'Probe position',us:'Ultrasound',anat:'Anatomy'};
@@ -312,7 +312,7 @@ function lesson(id){
   if(R.us){clearTimeout(img.__t);img.__t=setTimeout(()=>{img.src=R.us;},120);}img.style.objectFit=R.us?'contain':'cover';
   probeP.innerHTML=`<img src="${R.probe||'img/probe3d-'+s.img+'.jpg'}" alt="Probe position: ${s.cap}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f2f4f5">`;
   window.__cred=C;
-  placeChip(s);pchip.textContent=s.pchip||'';V.querySelector('.cap').textContent=s.cap;
+  placeChip(s);pchip.textContent=s.pchip||'';
   V.querySelectorAll('.prog i').forEach((e,n)=>e.classList.toggle('on',n<=i));
   V.querySelector('.stepbody').innerHTML=`<span class="k">${s.k}</span><h2>${s.t}</h2><p>${s.d}</p>`;
   setPane(startPane||'probe');};
