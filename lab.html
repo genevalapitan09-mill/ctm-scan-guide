@@ -163,10 +163,6 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
     </dl>
     <div class="sel" id="sel"></div>
   </div>
-  <div class="bay">
-    <h2>Scan sequence</h2>
-    <ol class="steps" id="steps"></ol>
-  </div>
 </section>
 <p class="credit">Ultrasound images: University of Miami School of Nursing and Health Studies scans from S. Hauglum, “Ultrasound-Guided Identification of the Cricothyroid Membrane,” AANA 2019. They are used here for study, so get permission before sharing the app more widely. The anatomy layers are tracings made to match each scan. 3D anatomy: BodyParts3D, © The Database Center for Life Science, licensed CC BY-SA 2.1 Japan, prepared via the body_parts_3d_api mirror and simplified for the web.</p>
 
@@ -219,7 +215,7 @@ const V={
    {id:'cric',n:'Cricoid cartilage',m:'cart',pts:[[0,300],[12,260],[30,215],[55,170],[90,125],[135,88],[185,62],[245,50],[300,52],[350,62],[395,82],[432,112],[462,150],[482,190],[495,215],[495,255],[480,228],[460,198],[430,168],[390,138],[340,118],[290,105],[250,103],[210,108],[165,123],[130,153],[100,188],[75,228],[50,288],[30,378],[0,380]],lab:[88,152],sh:'Cricoid cartilage'},
    {id:'lum',n:'Airway lumen (air)',m:'air',pts:[[175,140],[230,131],[270,130],[310,133],[360,147],[398,166],[428,196],[452,232],[466,268],[474,310],[476,477],[48,477],[56,380],[70,300],[90,238],[112,198],[140,165]],lab:[262,330],sh:'Airway (air)'},
    {id:'airl',n:'Air–mucosa interface',m:'airline',line:[[180,136],[230,129],[270,128],[310,131],[352,141]],lab:[268,146],sh:'Air–mucosa line'},
-   {id:'rev',n:'Comet-tail reverberation artefact',m:'none',ell:[[265,228,70,12]],lab:[265,246],sh:'Comet tails'}
+   {id:'rev',n:'Comet-tail reverberation artifact',m:'none',ell:[[265,228,70,12]],lab:[265,246],sh:'Comet tails'}
   ],
   tasks:['cric','airl','strap']},
  'ring-t':{cad:{s:1290,labs:[]},plane:'T',name:'Tracheal ring',sec:'Transverse · tracheal ring and isthmus',W:518,H:477,D:3.5,y:-1.35,
@@ -233,7 +229,7 @@ const V={
    {id:'lum',n:'Tracheal lumen (air)',m:'air',pts:[[160,235],[168,195],[185,160],[215,127],[255,102],[298,92],[340,96],[375,115],[400,145],[415,175],[420,190],[425,260],[405,318],[360,342],[300,350],[240,345],[195,322],[166,280]],lab:[300,262],sh:'Airway (air)'},
    {id:'ring',n:'Tracheal ring',m:'cart',pts:[[132,232],[140,190],[160,150],[195,112],[240,85],[290,72],[340,76],[385,98],[415,130],[432,160],[440,178],[420,190],[415,175],[400,145],[375,115],[340,96],[298,92],[255,102],[215,127],[185,160],[168,195],[160,235]],lab:[404,122],sh:'Tracheal ring'},
    {id:'airl',n:'Air–mucosa interface',m:'airline',line:[[238,99],[270,90],[300,88],[335,90],[358,99]],lab:[300,104],sh:'Air–mucosa line'},
-   {id:'rev',n:'Comet-tail reverberation artefact',m:'none',ell:[[302,162,70,10]],lab:[302,176],sh:'Comet tail'},
+   {id:'rev',n:'Comet-tail reverberation artifact',m:'none',ell:[[302,162,70,10]],lab:[302,176],sh:'Comet tail'},
    {id:'tm',n:'Trachealis (posterior wall)',m:'musL',pts:[[190,326],[240,350],[300,355],[360,347],[408,322],[415,342],[365,368],[300,375],[235,370],[185,345]]},
    {id:'eso',n:'Oesophagus',m:'eso',ell:[[300,414,88,28]],lab:[300,416]}
   ],
@@ -414,7 +410,7 @@ svg.addEventListener('click',e=>{
 });
 function showSel(){const b=$('sel');if(!S.sel){b.style.display='none';msg('Tap any structure to name it');return;}
  const s=V[S.v].s.find(x=>x.id===S.sel);b.style.display='block';b.innerHTML='';const n=document.createElement('b');n.textContent=s.n;b.append(n,document.createTextNode(DESC[s.m]||''));msg(s.n);}
-const DESC={cart:'Hyaline cartilage looks dark (hypoechoic) on ultrasound, outlined by a bright perichondrium.',ctm:'A thin fibrous membrane. It shows up as a bright line lying just over the air–mucosa interface.',air:'Air reflects almost all the sound, so you see nothing true below the bright interface. Anything beneath it is artefact.',airline:'Where tissue meets air, a very bright line forms. Repeating copies below it are reverberations, not anatomy.',musX:'Muscle is mid-grey and speckled, wrapped in bright fascial lines.',musL:'Muscle cut along its length shows fine parallel striations.',fat:'Subcutaneous fat lies between skin and the strap muscles.',fat2:'Fat-filled space inside the larynx, around the vocal folds.',gland:'Thyroid tissue is uniformly bright grey, often called ground-glass.',eso:'Often lies a little to the left of the trachea, and you can see it move when the patient swallows.',mucosa:'The airway lining. Its inner surface forms the air–mucosa interface.',skin:'The first bright line at the top of the image.',none:'An artefact or region named on the scan.'};
+const DESC={cart:'Hyaline cartilage looks dark (hypoechoic) on ultrasound, outlined by a bright perichondrium.',ctm:'A thin fibrous membrane. It shows up as a bright line lying just over the air–mucosa interface.',air:'Air reflects almost all the sound, so you see nothing true below the bright interface. Anything beneath it is artifact.',airline:'Where tissue meets air, a very bright line forms. Repeating copies below it are reverberations, not anatomy.',musX:'Muscle is mid-grey and speckled, wrapped in bright fascial lines.',musL:'Muscle cut along its length shows fine parallel striations.',fat:'Subcutaneous fat lies between skin and the strap muscles.',fat2:'Fat-filled space inside the larynx, around the vocal folds.',gland:'Thyroid tissue is uniformly bright grey, often called ground-glass.',eso:'Often lies a little to the left of the trachea, and you can see it move when the patient swallows.',mucosa:'The airway lining. Its inner surface forms the air–mucosa interface.',skin:'The first bright line at the top of the image.',none:'An artifact or region named on the scan.'};
 
 /* toolbar */
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.disabled)return;S.mode=b.dataset.m;applyMode();if(S.mode==='cad'&&!S.cmp)msg('Cross-section at the same level, cropped to the probe’s field (inset: whole neck)');});
@@ -439,8 +435,8 @@ function chips(){
  const mk=(ids,box)=>{$(box).innerHTML=ids.map(id=>`<button class="chip" data-v="${id}">${V[id].name}</button>`).join('');};
  mk(ORDER_T,'chT');mk(ORDER_L,'chL');
  document.querySelectorAll('.chip[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
- $('steps').innerHTML=STEPS.map((s,i)=>`<li><button data-i="${i}"><span class="k">${s.k}</span><span><b>${s.t}</b><span>${s.d}</span></span></button></li>`).join('');
- $('steps').onclick=e=>{const b=e.target.closest('button');if(b){curStep=+b.dataset.i;go(STEPS[curStep].v);}};
+ if($('steps'))$('steps').innerHTML=STEPS.map((s,i)=>`<li><button data-i="${i}"><span class="k">${s.k}</span><span><b>${s.t}</b><span>${s.d}</span></span></button></li>`).join('');
+ if($('steps'))$('steps').onclick=e=>{const b=e.target.closest('button');if(b){curStep=+b.dataset.i;go(STEPS[curStep].v);}};
 }
 let curStep=0;
 function go(id,from3d){
@@ -526,7 +522,7 @@ function init3D(){
  ctl.addEventListener('start',()=>{camGoal=null;});
  const CAMS={T:{p:[2.5,9,18],t:[0,0,10.6]},L:{p:[12.5,1.2,14.5],t:[0,0,11]}};
  function aimCam(plane,y){const c=CAMS[plane];camGoal={p:new THREE.Vector3(c.p[0],c.p[1]+y,c.p[2]),t:new THREE.Vector3(c.t[0],c.t[1]+y,c.t[2])};}
- function moveTo(id){const v=V[id];hud.innerHTML=`<b>${v.plane==='T'?'Transverse':'Longitudinal'}</b> · ${v.name}`;tgt.y=v.y;tgt.rot=v.plane==='L'?Math.PI/2:0;sizeBeam(id);
+ function moveTo(id){const v=V[id];hud.innerHTML=`<b>${v.plane==='T'?'Transverse':'Longitudinal'}</b> · ${v.name}`;tgt.y=v.y;tgt.rot=v.plane==='L'?-Math.PI/2:0;sizeBeam(id);
   if(!ready){pending=id;return;}
   for(const k in meshes){const m=meshes[k].material;if(m.emissive&&k!=='ctm')m.emissive.setHex(0);}
   for(const k of KEY[id]||[])if(meshes[k])meshes[k].material.emissive.setHex(k==='ctm'?0x2fbf7c:0x2a6c9e);
@@ -546,11 +542,11 @@ function init3D(){
  function loop(){requestAnimationFrame(loop);
   const k=reduce?1:.12;cur.y+=(tgt.y-cur.y)*k;cur.rot+=(tgt.rot-cur.rot)*k;
   probe.position.set(0,cur.y,skinZ(cur.y)+.02);probe.rotation.z=cur.rot;
-  if(tgt.rot<.1){clip.normal.set(0,-1,0);clip.constant=cur.y;}else{clip.normal.set(-1,0,0);clip.constant=0;}
+  if(Math.abs(tgt.rot)<.1){clip.normal.set(0,-1,0);clip.constant=cur.y;}else{clip.normal.set(-1,0,0);clip.constant=0;}
   if(camGoal){cam.position.lerp(camGoal.p,reduce?1:.07);ctl.target.lerp(camGoal.t,reduce?1:.07);if(cam.position.distanceTo(camGoal.p)<.05)camGoal=null;}
   ctl.update();R.render(scene,cam);
   const w=box.clientWidth,h=box.clientHeight,vis=[];
-  for(const t of tags){const off=()=>{t.d.style.display='none';t.ln.style.display=t.dot.style.display='none';};if(!showTags||!ready){off();continue;}const L=tgt.rot>.1;if(secOn&&!L&&t.p.y>cur.y+.25){off();continue;}v3.copy(t.p);if(secOn&&L)v3.x=0;v3.project(cam);if(v3.z>=1){off();continue;}t.ax=(v3.x*.5+.5)*w;t.ay=(-v3.y*.5+.5)*h;vis.push(t);}
+  for(const t of tags){const off=()=>{t.d.style.display='none';t.ln.style.display=t.dot.style.display='none';};if(!showTags||!ready){off();continue;}const L=Math.abs(tgt.rot)>.1;if(secOn&&!L&&t.p.y>cur.y+.25){off();continue;}v3.copy(t.p);if(secOn&&L)v3.x=0;v3.project(cam);if(v3.z>=1){off();continue;}t.ax=(v3.x*.5+.5)*w;t.ay=(-v3.y*.5+.5)*h;vis.push(t);}
   vis.sort((a,b)=>a.ay-b.ay);let lastY=-1e9;const colX=w-14;
   for(const t of vis){let y=Math.max(t.ay,lastY+30,18);y=Math.min(y,h-60);lastY=y;t.d.style.display='';t.ln.style.display=t.dot.style.display='';
    const tw=t.d.offsetWidth;t.d.style.transform=`translate(${colX-tw}px,${y-12}px)`;t.ln.setAttribute('d',`M${t.ax},${t.ay}L${colX-tw-28},${y}H${colX-tw-4}`);t.dot.setAttribute('cx',t.ax);t.dot.setAttribute('cy',t.ay);}
